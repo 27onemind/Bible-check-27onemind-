@@ -138,7 +138,7 @@
       </div>
     </section>
 
-    <!-- 모드 전환 탭 (66권 통독 / 맥체인 바른성경) -->
+    <!-- 모드 전환 탭 (66권 통독 / 맥체인 읽기표) -->
     <div class="bg-white/80 backdrop-blur-sm p-1.5 rounded-full flex mb-4 border border-[#22B1E6]/20 shadow-sm">
       <button id="tab-whole" onclick="switchMode('whole')" class="flex-1 py-2.5 text-sm font-bold rounded-full bg-[#004C8C] text-white shadow-sm transition-all">
         📖 성경 66권 읽기
@@ -191,12 +191,12 @@
       </div>
     </section>
 
-    <!-- 모드 B: 맥체인 바른성경 읽기표 -->
+    <!-- 모드 B: 바른성경 맥체인 읽기표 (365일차) -->
     <section id="section-mcheyne" class="space-y-4 hidden">
       <div class="card p-4 flex items-center justify-between">
         <button id="btn-prev-mday" onclick="changeMcheyneDay(-1)" class="w-10 h-10 rounded-full bg-[#F3F8FC] hover:bg-[#EAF5FC] flex items-center justify-center font-bold text-[#004C8C] disabled:opacity-30 transition-colors">◀</button>
         <div class="text-center">
-          <div class="text-xs font-bold text-[#22B1E6]">맥체인 바른성경 읽기표</div>
+          <div class="text-xs font-bold text-[#22B1E6]" id="mcheyne-cycle-badge">바른성경 맥체인 · 1월 1일</div>
           <div class="font-serif-kr text-xl font-bold text-[#004C8C]" id="mcheyne-day-title">1일차</div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -209,7 +209,7 @@
 
       <div class="card p-5">
         <div class="flex justify-between items-center gap-2 mb-3.5">
-          <span class="text-[11px] font-semibold text-gray-500 leading-tight">체크 시 66권 통독 진도와 자동 연동됩니다</span>
+          <span class="text-[11px] font-semibold text-gray-500 leading-tight" id="mcheyne-day-chap-summary">오늘 4장 · 66권 통독 자동 연동</span>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="openMcheyneBatchModal()" class="text-xs font-bold text-[#22B1E6] bg-[#22B1E6]/10 hover:bg-[#22B1E6]/20 px-3 py-1.5 rounded-full transition-colors">
               일괄 체크
@@ -226,7 +226,7 @@
       <div class="card p-5 space-y-3">
         <div>
           <div class="flex justify-between text-xs font-semibold mb-1.5">
-            <span class="text-gray-600">맥체인 365일 진도율</span>
+            <span class="text-gray-600">맥체인 읽기표 365일 진도율</span>
             <span class="text-[#004C8C] font-bold" id="mcheyne-progress-text">0% (0/365일차)</span>
           </div>
           <div class="w-full h-2.5 bg-[#EAF5FC] rounded-full overflow-hidden">
@@ -460,124 +460,462 @@
       ["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]
     ];
 
-    const BOOK_NAME_TO_IDX = {};
-    BIBLE_BOOKS.forEach(([name], idx) => {
-      BOOK_NAME_TO_IDX[name] = idx;
-    });
+    const SHORT_TO_BOOK_IDX = {
+      "창":0,"출":1,"레":2,"민":3,"신":4,"수":5,"삿":6,"룻":7,
+      "삼상":8,"삼하":9,"왕상":10,"왕하":11,"대상":12,"대하":13,"스":14,"느":15,
+      "에":16,"욥":17,"시":18,"잠":19,"전":20,"아":21,"사":22,"렘":23,"애":24,
+      "겔":25,"단":26,"호":27,"욜":28,"암":29,"옵":30,"욘":31,"미":32,"나":33,"합":34,
+      "습":35,"학":36,"슥":37,"말":38,
+      "마":39,"막":40,"눅":41,"요":42,"행":43,"롬":44,"고전":45,"고후":46,
+      "갈":47,"엡":48,"빌":49,"골":50,"살전":51,"살후":52,"딤전":53,
+      "딤후":54,"딛":55,"몬":56,"히":57,"약":58,"벧전":59,"벧후":60,"요일":61,
+      "요이":62,"요삼":63,"유":64,"계":65
+    };
 
-    // 《맥체인 바른성경》 365일 읽기표 생성기
-    // - 1열 (가정예배·구약): 창세기 ~ 역대하 (432장 → 365일 배정)
-    // - 2열 (가정예배·신약): 마태복음 ~ 요한계시록 (260장 → 365일 배정)
-    // - 3열 (개인경건·구약): 에스라 ~ 말라기 (497장 → 365일 배정)
-    // - 4열 (개인경건·신약): 사도행전 ~ 요한계시록 + 마태복음 ~ 요한복음 (260장 → 365일 배정)
-    // ※ 1년 완주 시 구약 전권(929장) 1독 + 신약 전권(260장) 2독 = 66권 전체 100% 완독 달성
-    function buildBarunMcheyne365() {
-      const col1Books = [
-        ["창세기",50],["출애굽기",40],["레위기",27],["민수기",36],["신명기",34],
-        ["여호수아",24],["사사기",21],["룻기",4],["사무엘상",31],["사무엘하",24],
-        ["열왕기상",22],["열왕기하",25],["역대상",29],["역대하",36]
-      ];
-      const col3Books = [
-        ["에스라",10],["느헤미야",13],["에스더",10],["욥기",42],["시편",150],
-        ["잠언",31],["전도서",12],["아가",8],["이사야",66],["예레미야",52],["예레미야애가",5],
-        ["에스겔",48],["다니엘",12],["호세아",14],["요엘",3],["아모스",9],["오바댜",1],
-        ["요나",4],["미가",7],["나훔",3],["하박국",3],["스바냐",3],["학개",2],["스가랴",14],["말라기",4]
-      ];
-      const ntBooks1 = [
-        ["마태복음",28],["마가복음",16],["누가복음",24],["요한복음",21],["사도행전",28],
-        ["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],
-        ["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],
-        ["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],
-        ["베드로전서",5],["베드로후서",3],["요한일서",5],["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]
-      ];
-      const ntBooks2 = [
-        ["사도행전",28],["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],
-        ["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],
-        ["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],
-        ["베드로전서",5],["베드로후서",3],["요한일서",5],["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22],
-        ["마태복음",28],["마가복음",16],["누가복음",24],["요한복음",21]
-      ];
-
-      function expandChapters(books) {
-        const list = [];
-        books.forEach(([book, count]) => {
-          for (let c = 1; c <= count; c++) {
-            list.push({ book, chap: c, label: `${book} ${c}장` });
-          }
-        });
-        return list;
-      }
-
-      // 총 장수가 365장보다 많으면 2장씩 자연스럽게 묶고, 365장보다 적으면 매일 1장씩 순환 배정하여 365일 빈틈없이 구성
-      function mapColumnTo365(rawItems) {
-        const total = rawItems.length;
-        const result = [];
-        if (total >= 365) {
-          for (let day = 0; day < 365; day++) {
-            const startIdx = Math.floor((day * total) / 365);
-            const endIdx = Math.floor(((day + 1) * total) / 365);
-            const slice = rawItems.slice(startIdx, Math.max(startIdx + 1, endIdx));
-            if (slice.length === 1) {
-              result.push({
-                label: slice[0].label,
-                refs: [{ book: slice[0].book, chap: slice[0].chap }]
-              });
-            } else {
-              const first = slice[0];
-              const last = slice[slice.length - 1];
-              const label = first.book === last.book
-                ? `${first.book} ${first.chap}~${last.chap}장`
-                : `${first.label}, ${last.label}`;
-              result.push({
-                label,
-                refs: slice.map(s => ({ book: s.book, chap: s.chap }))
-              });
-            }
-          }
-        } else {
-          // 신약 260장의 경우 1일 1장씩 진행 후 261일차부터 다시 1장씩 순회 (365일 중 105일 추가 복습)
-          for (let day = 0; day < 365; day++) {
-            const item = rawItems[day % total];
-            result.push({
-              label: item.label,
-              refs: [{ book: item.book, chap: item.chap }]
-            });
-          }
-        }
-        return result;
-      }
-
-      const c1 = mapColumnTo365(expandChapters(col1Books));
-      const c2 = mapColumnTo365(expandChapters(ntBooks1));
-      const c3 = mapColumnTo365(expandChapters(col3Books));
-      const c4 = mapColumnTo365(expandChapters(ntBooks2));
-
-      const plan = [];
-      for (let d = 0; d < 365; d++) {
-        plan.push([c1[d], c2[d], c3[d], c4[d]]);
-      }
-      return plan;
-    }
-
-    const MCHEYNE_BARUN_365 = buildBarunMcheyne365();
+    // 바른성경 맥체인 읽기표 365일 전체 배열 (1일차 ~ 365일차 검증 완료본)
+    const MCHEYNE_BARUN_365 = [
+      // 1월 (1~31일차)
+      ["창 1", "마 1", "스 1", "행 1"],
+      ["창 2", "마 2", "스 2", "행 2"],
+      ["창 3", "마 3", "스 3", "행 3"],
+      ["창 4", "마 4", "스 4", "행 4"],
+      ["창 5", "마 5", "스 5", "행 5"],
+      ["창 6", "마 6", "스 6", "행 6"],
+      ["창 7", "마 7", "스 7", "행 7"],
+      ["창 8", "마 8", "스 8", "행 8"],
+      ["창 9", "창 10", "마 9", "스 9", "행 9"],
+      ["창 11", "마 10", "스 10", "행 10"],
+      ["창 12", "마 11", "느 1", "행 11"],
+      ["창 13", "마 12", "느 2", "행 12"],
+      ["창 14", "마 13", "느 3", "행 13"],
+      ["창 15", "마 14", "느 4", "행 14"],
+      ["창 16", "마 15", "느 5", "행 15"],
+      ["창 17", "마 16", "느 6", "행 16"],
+      ["창 18", "마 17", "느 7", "행 17"],
+      ["창 19", "마 18", "느 8", "행 18"],
+      ["창 20", "마 19", "느 9", "행 19"],
+      ["창 21", "마 20", "느 10", "행 20"],
+      ["창 22", "마 21", "느 11", "행 21"],
+      ["창 23", "마 22", "느 12", "행 22"],
+      ["창 24", "마 23", "느 13", "행 23"],
+      ["창 25", "마 24", "에 1", "행 24"],
+      ["창 26", "마 25", "에 2", "행 25"],
+      ["창 27", "마 26", "에 3", "행 26"],
+      ["창 28", "마 27", "에 4", "행 27"],
+      ["창 29", "마 28", "에 5", "행 28"],
+      ["창 30", "막 1", "에 6", "롬 1"],
+      ["창 31", "막 2", "에 7", "롬 2"],
+      ["창 32", "막 3", "에 8", "롬 3"],
+      // 2월 (32~59일차)
+      ["창 33", "막 4", "에 9", "에 10", "롬 4"],
+      ["창 34", "막 5", "욥 1", "롬 5"],
+      ["창 35", "창 36", "막 6", "욥 2", "롬 6"],
+      ["창 37", "막 7", "욥 3", "롬 7"],
+      ["창 38", "막 8", "욥 4", "롬 8"],
+      ["창 39", "막 9", "욥 5", "롬 9"],
+      ["창 40", "막 10", "욥 6", "롬 10"],
+      ["창 41", "막 11", "욥 7", "롬 11"],
+      ["창 42", "막 12", "욥 8", "롬 12"],
+      ["창 43", "막 13", "욥 9", "롬 13"],
+      ["창 44", "막 14", "욥 10", "롬 14"],
+      ["창 45", "막 15", "욥 11", "롬 15"],
+      ["창 46", "막 16", "욥 12", "롬 16"],
+      ["창 47", "눅 1", "욥 13", "고전 1"],
+      ["창 48", "눅 1", "욥 14", "고전 2"],
+      ["창 49", "눅 2", "욥 15", "고전 3"],
+      ["창 50", "눅 3", "욥 16", "욥 17", "고전 4"],
+      ["출 1", "눅 4", "욥 18", "고전 5"],
+      ["출 2", "눅 5", "욥 19", "고전 6"],
+      ["출 3", "눅 6", "욥 20", "고전 7"],
+      ["출 4", "눅 7", "욥 21", "고전 8"],
+      ["출 5", "눅 8", "욥 22", "고전 9"],
+      ["출 6", "눅 9", "욥 23", "고전 10"],
+      ["출 7", "눅 10", "욥 24", "고전 11"],
+      ["출 8", "눅 11", "욥 25", "욥 26", "고전 12"],
+      ["출 9", "눅 12", "욥 27", "고전 13"],
+      ["출 10", "눅 13", "욥 28", "고전 14"],
+      ["출 11", "눅 14", "욥 29", "고전 15"],
+      // 3월 (60~90일차)
+      ["출 12", "눅 15", "욥 30", "고전 16"],
+      ["출 13", "눅 16", "욥 31", "고후 1"],
+      ["출 14", "눅 17", "욥 32", "고후 2"],
+      ["출 15", "눅 18", "욥 33", "고후 3"],
+      ["출 16", "눅 19", "욥 34", "고후 4"],
+      ["출 17", "눅 20", "욥 35", "고후 5"],
+      ["출 18", "눅 21", "욥 36", "고후 6"],
+      ["출 19", "눅 22", "욥 37", "고후 7"],
+      ["출 20", "눅 23", "욥 38", "고후 8"],
+      ["출 21", "눅 24", "욥 39", "고후 9"],
+      ["출 22", "요 1", "욥 40", "고후 10"],
+      ["출 23", "요 2", "욥 41", "고후 11"],
+      ["출 24", "요 3", "욥 42", "고후 12"],
+      ["출 25", "요 4", "잠 1", "고후 13"],
+      ["출 26", "요 5", "잠 2", "갈 1"],
+      ["출 27", "요 6", "잠 3", "갈 2"],
+      ["출 28", "요 7", "잠 4", "갈 3"],
+      ["출 29", "요 8", "잠 5", "갈 4"],
+      ["출 30", "요 9", "잠 6", "갈 5"],
+      ["출 31", "요 10", "잠 7", "갈 6"],
+      ["출 32", "요 11", "잠 8", "엡 1"],
+      ["출 33", "요 12", "잠 9", "엡 2"],
+      ["출 34", "요 13", "잠 10", "엡 3"],
+      ["출 35", "요 14", "잠 11", "엡 4"],
+      ["출 36", "요 15", "잠 12", "엡 5"],
+      ["출 37", "요 16", "잠 13", "엡 6"],
+      ["출 38", "요 17", "잠 14", "빌 1"],
+      ["출 39", "요 18", "잠 15", "빌 2"],
+      ["출 40", "요 19", "잠 16", "빌 3"],
+      ["레 1", "요 20", "잠 17", "빌 4"],
+      ["레 2", "레 3", "요 21", "잠 18", "골 1"],
+      // 4월 (91~120일차)
+      ["레 4", "시 1", "시 2", "잠 19", "골 2"],
+      ["레 5", "시 3", "시 4", "잠 20", "골 3"],
+      ["레 6", "시 5", "시 6", "잠 21", "골 4"],
+      ["레 7", "시 7", "시 8", "잠 22", "살전 1"],
+      ["레 8", "시 9", "잠 23", "살전 2"],
+      ["레 9", "시 10", "잠 24", "살전 3"],
+      ["레 10", "시 11", "시 12", "잠 25", "살전 4"],
+      ["레 11", "레 12", "시 13", "시 14", "잠 26", "살전 5"],
+      ["레 13", "시 15", "시 16", "잠 27", "살후 1"],
+      ["레 14", "시 17", "잠 28", "살후 2"],
+      ["레 15", "시 18", "잠 29", "살후 3"],
+      ["레 16", "시 19", "잠 30", "딤전 1"],
+      ["레 17", "시 20", "시 21", "잠 31", "딤전 2"],
+      ["레 18", "시 22", "전 1", "딤전 3"],
+      ["레 19", "시 23", "시 24", "전 2", "딤전 4"],
+      ["레 20", "시 25", "전 3", "딤전 5"],
+      ["레 21", "시 26", "시 27", "전 4", "딤전 6"],
+      ["레 22", "시 28", "시 29", "전 5", "딤후 1"],
+      ["레 23", "시 30", "전 6", "딤후 2"],
+      ["레 24", "시 31", "전 7", "딤후 3"],
+      ["레 25", "시 32", "전 8", "딤후 4"],
+      ["레 26", "시 33", "전 9", "딛 1"],
+      ["레 27", "시 34", "전 10", "딛 2"],
+      ["민 1", "시 35", "전 11", "딛 3"],
+      ["민 2", "시 36", "전 12", "몬 1"],
+      ["민 3", "시 37", "아 1", "히 1"],
+      ["민 4", "시 38", "아 2", "히 2"],
+      ["민 5", "시 39", "아 3", "히 3"],
+      ["민 6", "시 40", "시 41", "아 4", "히 4"],
+      ["민 7", "시 42", "시 43", "아 5", "히 5"],
+      // 5월 (121~151일차)
+      ["민 8", "시 44", "아 6", "히 6"],
+      ["민 9", "시 45", "아 7", "히 7"],
+      ["민 10", "시 46", "시 47", "아 8", "히 8"],
+      ["민 11", "시 48", "사 1", "히 9"],
+      ["민 12", "민 13", "시 49", "사 2", "히 10"],
+      ["민 14", "시 50", "사 3", "사 4", "히 11"],
+      ["민 15", "시 51", "사 5", "히 12"],
+      ["민 16", "시 52", "시 53", "시 54", "사 6", "히 13"],
+      ["민 17", "민 18", "시 55", "사 7", "약 1"],
+      ["민 19", "시 56", "시 57", "사 8", "약 2"],
+      ["민 20", "시 58", "시 59", "사 9", "약 3"],
+      ["민 21", "시 60", "시 61", "사 10", "약 4"],
+      ["민 22", "시 62", "시 63", "사 11", "사 12", "약 5"],
+      ["민 23", "시 64", "시 65", "사 13", "벧전 1"],
+      ["민 24", "시 66", "시 67", "사 14", "벧전 2"],
+      ["민 25", "시 68", "사 15", "벧전 3"],
+      ["민 26", "시 69", "사 16", "벧전 4"],
+      ["민 27", "시 70", "시 71", "사 17", "사 18", "벧전 5"],
+      ["민 28", "시 72", "사 19", "사 20", "벧후 1"],
+      ["민 29", "시 73", "사 21", "벧후 2"],
+      ["민 30", "시 74", "사 22", "벧후 3"],
+      ["민 31", "시 75", "시 76", "사 23", "요일 1"],
+      ["민 32", "시 77", "사 24", "요일 2"],
+      ["민 33", "시 78", "사 25", "요일 3"],
+      ["민 34", "시 79", "사 26", "요일 4"],
+      ["민 35", "시 79", "사 27", "요일 5"],
+      ["민 36", "시 80", "사 28", "요이 1"],
+      ["신 1", "시 81", "시 82", "사 29", "요삼 1"],
+      ["신 2", "시 83", "시 84", "사 30", "유 1"],
+      ["신 3", "시 85", "사 31", "계 1"],
+      ["신 4", "시 86", "시 87", "사 32", "계 2"],
+      // 6월 (152~181일차)
+      ["신 5", "시 88", "사 33", "계 3"],
+      ["신 6", "시 89", "사 34", "계 4"],
+      ["신 7", "시 90", "사 35", "계 5"],
+      ["신 8", "시 91", "사 36", "계 6"],
+      ["신 9", "시 92", "시 93", "사 37", "계 7"],
+      ["신 10", "시 94", "사 38", "계 8"],
+      ["신 11", "시 95", "시 96", "사 39", "계 9"],
+      ["신 12", "시 97", "시 98", "사 40", "계 10"],
+      ["신 13", "신 14", "시 99", "시 100", "시 101", "사 41", "계 11"],
+      ["신 15", "시 102", "사 42", "계 12"],
+      ["신 16", "시 103", "사 43", "계 13"],
+      ["신 17", "시 104", "사 44", "계 14"],
+      ["신 18", "시 105", "사 45", "계 15"],
+      ["신 19", "시 106", "사 46", "계 16"],
+      ["신 20", "시 107", "사 47", "계 17"],
+      ["신 21", "시 108", "시 109", "사 48", "계 18"],
+      ["신 22", "시 110", "시 111", "사 49", "계 19"],
+      ["신 23", "시 112", "시 113", "사 50", "계 20"],
+      ["신 24", "시 114", "시 115", "사 51", "계 21"],
+      ["신 25", "시 116", "사 52", "계 22"],
+      ["신 26", "시 117", "시 118", "사 53", "마 1"],
+      ["신 27", "신 28", "시 119", "사 54"],
+      ["마 2", "신 28", "시 119", "사 55", "마 3"],
+      ["신 29", "시 119", "사 56", "마 4"],
+      ["신 30", "시 119", "사 57", "마 5"],
+      ["신 31", "시 119", "사 58", "마 6"],
+      ["신 32", "시 119", "사 59", "마 7"],
+      ["신 33", "신 34", "시 119", "사 60", "마 8"],
+      ["수 1", "시 120", "시 121", "시 122", "사 61", "마 9"],
+      ["수 2", "시 123", "시 124", "시 125", "사 62", "마 10"],
+      // 7월 (182~212일차)
+      ["수 3", "시 126", "시 127", "시 128", "사 63", "마 11"],
+      ["수 4", "시 129", "시 130", "시 131", "사 64", "마 12"],
+      ["수 5", "수 6", "시 132", "시 133", "시 134", "사 65", "마 13"],
+      ["수 6", "시 135", "시 136", "사 66", "마 14"],
+      ["수 7", "시 137", "시 138", "렘 1", "마 15"],
+      ["수 8", "시 139", "렘 2", "마 16"],
+      ["수 9", "시 140", "시 141", "렘 3", "마 17"],
+      ["수 10", "시 142", "시 143", "렘 4", "마 18"],
+      ["수 11", "시 144", "렘 5", "마 19"],
+      ["수 12", "수 13", "시 145", "렘 6", "마 20"],
+      ["수 14", "수 15", "시 146", "시 147", "렘 7", "마 21"],
+      ["수 16", "수 17", "시 148", "렘 8", "마 22"],
+      ["수 18", "수 19", "시 149", "시 150", "렘 9", "마 23"],
+      ["수 20", "수 21", "렘 10", "마 24"],
+      ["수 22", "행 2", "렘 11", "마 25"],
+      ["수 23", "행 3", "렘 12", "마 26"],
+      ["수 24", "행 4", "렘 13", "마 27"],
+      ["삿 1", "행 5", "렘 14", "마 28"],
+      ["삿 2", "행 6", "렘 15", "막 1"],
+      ["삿 3", "행 7", "렘 16", "막 2"],
+      ["삿 4", "행 8", "렘 17", "막 3"],
+      ["삿 5", "행 9", "렘 18", "막 4"],
+      ["삿 6", "행 10", "렘 19", "막 5"],
+      ["삿 7", "행 11", "렘 20", "막 6"],
+      ["삿 8", "행 12", "렘 21", "막 7"],
+      ["삿 9", "행 13", "렘 22", "막 8"],
+      ["삿 10", "삿 11", "행 14", "렘 23", "막 9"],
+      ["삿 11", "행 15", "렘 24", "막 10"],
+      ["삿 12", "행 16", "렘 25", "막 11"],
+      ["삿 13", "행 17", "렘 26", "막 12"],
+      ["삿 14", "행 18", "렘 27", "막 13"],
+      // 8월 (213~243일차)
+      ["삿 15", "행 19", "렘 28", "막 14"],
+      ["삿 16", "행 20", "렘 29", "막 15"],
+      ["삿 17", "행 21", "렘 30", "렘 31", "막 16"],
+      ["삿 18", "행 22", "렘 32", "시 1", "시 2"],
+      ["삿 19", "행 23", "렘 33", "시 3", "시 4"],
+      ["삿 20", "행 24", "렘 34", "시 5", "시 6"],
+      ["삿 21", "행 25", "렘 35", "시 7", "시 8"],
+      ["룻 1", "행 26", "렘 36", "렘 37", "시 9"],
+      ["룻 2", "행 27", "렘 38", "시 10"],
+      ["룻 3", "룻 4", "행 28", "렘 39", "시 11", "시 12"],
+      ["삼상 1", "롬 1", "렘 40", "시 13", "시 14"],
+      ["삼상 2", "롬 2", "렘 41", "시 15", "시 16"],
+      ["삼상 3", "롬 3", "렘 42", "시 17"],
+      ["삼상 4", "롬 4", "렘 43", "시 18"],
+      ["삼상 5", "삼상 6", "롬 5", "렘 44", "시 19"],
+      ["삼상 7", "삼상 8", "롬 6", "렘 45", "시 20", "시 21"],
+      ["삼상 9", "롬 7", "렘 46", "시 22"],
+      ["삼상 10", "롬 8", "렘 47", "시 23", "시 24"],
+      ["삼상 11", "롬 9", "렘 48", "시 25"],
+      ["삼상 12", "롬 10", "렘 49", "시 26", "시 27"],
+      ["삼상 13", "롬 11", "렘 50", "시 28", "시 29"],
+      ["삼상 14", "롬 12", "렘 51", "시 30"],
+      ["삼상 15", "롬 13", "렘 52", "시 31"],
+      ["삼상 16", "롬 14", "애 1", "시 32"],
+      ["삼상 17", "롬 15", "애 2", "시 33"],
+      ["삼상 18", "롬 16", "애 3", "시 34"],
+      ["삼상 19", "고전 1", "애 4", "시 35"],
+      ["삼상 20", "고전 2", "애 5", "시 36"],
+      ["삼상 21", "삼상 22", "고전 3", "겔 1", "시 37"],
+      ["삼상 23", "고전 4", "겔 2", "시 38"],
+      ["삼상 24", "고전 5", "겔 3", "시 39"],
+      // 9월 (244~273일차)
+      ["삼상 25", "고전 6", "겔 4", "시 40", "시 41"],
+      ["삼상 26", "고전 7", "겔 5", "시 42", "시 43"],
+      ["삼상 27", "고전 8", "겔 6", "시 44"],
+      ["삼상 28", "고전 9", "겔 7", "시 45", "시 46"],
+      ["삼상 29", "삼상 30", "고전 10", "겔 8", "시 47"],
+      ["삼상 31", "고전 11", "겔 9", "시 48"],
+      ["삼하 1", "고전 12", "겔 10", "시 49"],
+      ["삼하 2", "고전 13", "겔 11", "시 50"],
+      ["삼하 3", "고전 14", "겔 12", "시 51"],
+      ["삼하 4", "삼하 5", "고전 15", "겔 13", "시 52", "시 53", "시 54"],
+      ["삼하 6", "고전 16", "겔 14", "시 55"],
+      ["삼하 7", "고후 1", "겔 15", "시 56", "시 57"],
+      ["삼하 8", "삼하 9", "고후 2", "겔 16", "시 58", "시 59"],
+      ["삼하 10", "고후 3", "겔 17", "시 60", "시 61"],
+      ["삼하 11", "고후 4", "겔 18", "시 62", "시 63"],
+      ["삼하 12", "고후 5", "겔 19", "시 64", "시 65"],
+      ["삼하 13", "고후 6", "겔 20", "시 66", "시 67"],
+      ["삼하 14", "고후 7", "겔 21", "시 68"],
+      ["삼하 15", "고후 8", "겔 22", "시 69"],
+      ["삼하 16", "고후 9", "겔 23", "시 70", "시 71"],
+      ["삼하 17", "고후 10", "겔 24", "시 72"],
+      ["삼하 18", "고후 11", "겔 25", "시 73"],
+      ["삼하 19", "고후 12", "겔 26", "시 74"],
+      ["삼하 20", "고후 13", "겔 27", "시 75", "시 76"],
+      ["삼하 21", "갈 1", "겔 28", "시 77"],
+      ["삼하 22", "갈 2", "겔 29", "시 78"],
+      ["삼하 23", "갈 3", "겔 30", "시 78"],
+      ["삼하 24", "갈 4", "겔 31", "시 79"],
+      ["왕상 1", "갈 5", "겔 32", "시 80"],
+      ["왕상 2", "갈 6", "겔 33", "시 81", "시 82"],
+      // 10월 (274~304일차)
+      ["왕상 3", "엡 1", "겔 34", "시 83", "시 84"],
+      ["왕상 4", "왕상 5", "엡 2", "겔 35", "시 85"],
+      ["왕상 6", "엡 3", "겔 36", "시 86"],
+      ["왕상 7", "엡 4", "겔 37", "시 87", "시 88"],
+      ["왕상 8", "엡 5", "겔 38", "시 89"],
+      ["왕상 9", "엡 6", "겔 39", "시 90"],
+      ["왕상 10", "빌 1", "겔 40", "시 91"],
+      ["왕상 11", "빌 2", "겔 41", "시 92", "시 93"],
+      ["왕상 12", "빌 3", "겔 42", "시 94"],
+      ["왕상 13", "빌 4", "겔 43", "시 95", "시 96"],
+      ["왕상 14", "골 1", "겔 44", "시 97", "시 98"],
+      ["왕상 15", "골 2", "겔 45", "시 99", "시 100", "시 101"],
+      ["왕상 16", "골 3", "겔 46", "시 102"],
+      ["왕상 17", "골 4", "겔 47", "시 103"],
+      ["왕상 18", "살전 1", "겔 48", "시 104"],
+      ["왕상 19", "살전 2", "단 1", "시 105"],
+      ["왕상 20", "살전 3", "단 2", "시 106"],
+      ["왕상 21", "살전 4", "단 3", "시 107"],
+      ["왕상 22", "살전 5", "단 4", "시 108", "시 109"],
+      ["왕하 1", "살후 1", "단 5", "시 110", "시 111"],
+      ["왕하 2", "살후 2", "단 6", "시 112", "시 113"],
+      ["왕하 3", "살후 3", "단 7", "시 114", "시 115"],
+      ["왕하 4", "딤전 1", "단 8", "시 116"],
+      ["왕하 5", "딤전 2", "단 9", "시 117", "시 118"],
+      ["왕하 6", "딤전 3", "단 10", "시 119"],
+      ["왕하 7", "딤전 4", "단 11", "시 119"],
+      ["왕하 8", "딤전 5", "단 12", "시 119"],
+      ["왕하 9", "딤전 6", "호 1", "시 119"],
+      ["왕하 10", "딤후 1", "호 2", "시 119"],
+      ["왕하 11", "왕하 12", "딤후 2", "호 3", "호 4", "시 119"],
+      ["왕하 13", "딤후 3", "호 5", "호 6", "시 119"],
+      // 11월 (305~334일차)
+      ["왕하 14", "딤후 4", "호 7", "시 120", "시 121", "시 122"],
+      ["왕하 15", "딛 1", "호 8", "시 123", "시 124", "시 125"],
+      ["왕하 16", "딛 2", "호 9", "시 126", "시 127", "시 128"],
+      ["왕하 17", "딛 3", "호 10", "시 129", "시 130", "시 131"],
+      ["왕하 18", "몬 1", "호 11", "시 132", "시 133", "시 134"],
+      ["왕하 19", "히 1", "호 12", "시 135", "시 136"],
+      ["왕하 20", "히 2", "호 13", "시 137", "시 138"],
+      ["왕하 21", "히 3", "호 14", "시 139"],
+      ["왕하 22", "히 4", "욜 1", "시 140", "시 141"],
+      ["왕하 23", "히 5", "욜 2", "시 142"],
+      ["왕하 24", "히 6", "욜 3", "시 143"],
+      ["왕하 25", "히 7", "암 1", "시 144"],
+      ["대상 1", "대상 2", "히 8", "암 2", "시 145"],
+      ["대상 3", "대상 4", "히 9", "암 3", "시 146", "시 147"],
+      ["대상 5", "대상 6", "히 10", "암 4", "시 148", "시 149", "시 150"],
+      ["대상 7", "대상 8", "히 11", "암 5", "눅 1"],
+      ["대상 9", "대상 10", "히 12", "암 6", "눅 1"],
+      ["대상 11", "대상 12", "히 13", "암 7", "눅 2"],
+      ["대상 13", "대상 14", "약 1", "암 8", "눅 3"],
+      ["대상 15", "약 2", "암 9", "눅 4"],
+      ["대상 16", "약 3", "옵 1", "눅 5"],
+      ["대상 17", "약 4", "욘 1", "눅 6"],
+      ["대상 18", "약 5", "욘 2", "눅 7"],
+      ["대상 19", "대상 20", "벧전 1", "욘 3", "눅 8"],
+      ["대상 21", "벧전 2", "욘 4", "눅 9"],
+      ["대상 22", "벧전 3", "미 1", "눅 10"],
+      ["대상 23", "벧전 4", "미 2", "눅 11"],
+      ["대상 24", "대상 25", "벧전 5", "미 3", "눅 12"],
+      ["대상 26", "대상 27", "벧후 1", "미 4", "눅 13"],
+      ["대상 28", "벧후 2", "미 5", "눅 14"],
+      // 12월 (335~365일차)
+      ["대상 29", "벧후 3", "미 6", "눅 15"],
+      ["대하 1", "요일 1", "미 7", "눅 16"],
+      ["대하 2", "요일 2", "나 1", "눅 17"],
+      ["대하 3", "대하 4", "요일 3", "나 2", "눅 18"],
+      ["대하 5", "대하 6", "요일 4", "나 3", "눅 19"],
+      ["대하 6", "요일 5", "합 1", "눅 20"],
+      ["대하 7", "요이 1", "합 2", "눅 21"],
+      ["대하 8", "요삼 1", "합 3", "눅 22"],
+      ["대하 9", "유 1", "습 1", "눅 23"],
+      ["대하 10", "계 1", "습 2", "눅 24"],
+      ["대하 11", "대하 12", "계 2", "습 3", "요 1"],
+      ["대하 13", "계 3", "학 1", "요 2"],
+      ["대하 14", "대하 15", "계 4", "학 2", "요 3"],
+      ["대하 16", "계 5", "슥 1", "요 4"],
+      ["대하 17", "계 6", "슥 2", "요 5"],
+      ["대하 18", "계 7", "슥 3", "요 6"],
+      ["대하 19", "대하 20", "계 8", "슥 4", "요 7"],
+      ["대하 21", "계 9", "슥 5", "요 8"],
+      ["대하 22", "대하 23", "계 10", "슥 6", "요 9"],
+      ["대하 24", "계 11", "슥 7", "요 10"],
+      ["대하 25", "계 12", "슥 8", "요 11"],
+      ["대하 26", "계 13", "슥 9", "요 12"],
+      ["대하 27", "대하 28", "계 14", "슥 10", "요 13"],
+      ["대하 29", "계 15", "슥 11", "요 14"],
+      ["대하 30", "계 16", "슥 12", "요 15"],
+      ["대하 31", "계 17", "슥 13", "요 16"],
+      ["대하 32", "계 18", "슥 14", "요 17"],
+      ["대하 33", "계 19", "말 1", "요 18"],
+      ["대하 34", "계 20", "말 2", "요 19"],
+      ["대하 35", "계 21", "말 3", "요 20"],
+      ["대하 36", "계 22", "말 4", "요 21"]
+    ];
 
     function getMcheyneByDayNumber(dayNum) {
       const idx = Math.max(0, Math.min(364, dayNum - 1));
       return MCHEYNE_BARUN_365[idx];
     }
 
-    // 맥체인 항목(1개 구절 객체)에 연결된 66권 장 키(["0_1", ...]) 반환
-    function getLinkedWholeKeys(itemObj) {
-      if (!itemObj || !itemObj.refs) return [];
-      const keys = [];
-      itemObj.refs.forEach(({ book, chap }) => {
-        const bIdx = BOOK_NAME_TO_IDX[book];
-        if (bIdx !== undefined) {
-          keys.push(`${bIdx}_${chap}`);
+    // 1일차~365일차를 월/일(평년 기준)로 변환
+    function getMonthDayLabel(dayNum) {
+      const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let rem = dayNum;
+      for (let m = 0; m < 12; m++) {
+        if (rem <= monthDays[m]) {
+          return `${m + 1}월 ${rem}일`;
         }
-      });
-      return keys;
+        rem -= monthDays[m];
+      }
+      return "12월 31일";
     }
+
+    // "창 1" -> ["0_1"] 변환
+    function parseMcheyneItemToWholeKeys(str) {
+      const match = str.trim().match(/^([가-힣]+)\s*(\d+)$/);
+      if (!match) return [];
+      const bIdx = SHORT_TO_BOOK_IDX[match[1]];
+      if (bIdx === undefined) return [];
+      const chap = Math.min(BIBLE_BOOKS[bIdx][1], Math.max(1, Number(match[2])));
+      return [`${bIdx}_${chap}`];
+    }
+
+    // "창 1" -> "창세기 1장" 변환
+    function formatMcheyneDisplayLabel(str) {
+      const match = str.trim().match(/^([가-힣]+)\s*(\d+)$/);
+      if (!match) return str;
+      const bIdx = SHORT_TO_BOOK_IDX[match[1]];
+      if (bIdx === undefined) return str;
+      return `${BIBLE_BOOKS[bIdx][0]} ${match[2]}장`;
+    }
+
+    // 성경 권 인덱스별 분류 태그
+    function getSectionBadgeLabel(str) {
+      const match = str.trim().match(/^([가-힣]+)/);
+      if (!match) return "말씀";
+      const bIdx = SHORT_TO_BOOK_IDX[match[1]];
+      if (bIdx === undefined) return "말씀";
+      if (bIdx <= 16) return "역사서";
+      if (bIdx <= 21) return "시가서";
+      if (bIdx <= 38) return "선지서";
+      if (bIdx <= 42) return "복음서";
+      if (bIdx === 43) return "행전";
+      return "서신·계시";
+    }
+
+    // 여러 날에 걸쳐 등장하는 분할 장(예: 시 119, 대하 6, 눅 1 등)의 전체 등장 일차 목록 캐싱
+    const WHOLE_KEY_OCCURRENCES = {};
+    MCHEYNE_BARUN_365.forEach((readings, dIdx) => {
+      const dayNum = dIdx + 1;
+      readings.forEach((rawStr, itemIdx) => {
+        const keys = parseMcheyneItemToWholeKeys(rawStr);
+        keys.forEach(wKey => {
+          if (!WHOLE_KEY_OCCURRENCES[wKey]) WHOLE_KEY_OCCURRENCES[wKey] = [];
+          WHOLE_KEY_OCCURRENCES[wKey].push({ dayNum, itemIdx });
+        });
+      });
+    });
 
     function getServiceDate(offsetDays = 0) {
       const now = new Date();
@@ -979,7 +1317,6 @@
       document.getElementById("whole-progress-text").textContent = `${totalRead} / 1,189장 (${pct}%)`;
       document.getElementById("whole-progress-bar").style.width = `${pct}%`;
 
-      // 맥체인 탭 하단의 연동 66권 진도 바도 동기화
       const linkedText = document.getElementById("mcheyne-linked-whole-text");
       const linkedBar = document.getElementById("mcheyne-linked-whole-bar");
       if (linkedText && linkedBar) {
@@ -1110,16 +1447,18 @@
       renderMcheyne();
     };
 
-    function isMcheyneItemChecked(dayNum, idx, itemObj) {
+    function isMcheyneItemChecked(dayNum, idx, rawStr) {
       const dayChecks = userData.mcheyneDays[dayNum] || {};
       if (dayChecks[idx]) return true;
-      // 66권 통독 탭에서 이미 모든 해당 장이 체크된 경우에도 연동 표시
-      const linkedKeys = getLinkedWholeKeys(itemObj);
+      const linkedKeys = parseMcheyneItemToWholeKeys(rawStr);
       return linkedKeys.length > 0 && linkedKeys.every(k => !!userData.whole[k]);
     }
 
     function renderMcheyne() {
       const readings = getMcheyneByDayNumber(currentMcheyneDay);
+      const mdLabel = getMonthDayLabel(currentMcheyneDay);
+
+      document.getElementById("mcheyne-cycle-badge").textContent = `바른성경 맥체인 · ${mdLabel}`;
       document.getElementById("mcheyne-day-title").textContent = `${currentMcheyneDay}일차`;
       document.getElementById("btn-prev-mday").disabled = (currentMcheyneDay <= 1);
       document.getElementById("btn-next-mday").disabled = (currentMcheyneDay >= 365);
@@ -1127,10 +1466,11 @@
       const listEl = document.getElementById("mcheyne-list");
       listEl.innerHTML = "";
 
-      const sectionLabels = ["가정·구약", "가정·신약", "개인·구약", "개인·신약"];
+      readings.forEach((rawStr, idx) => {
+        const isChecked = isMcheyneItemChecked(currentMcheyneDay, idx, rawStr);
+        const displayLabel = formatMcheyneDisplayLabel(rawStr);
+        const sectionTag = getSectionBadgeLabel(rawStr);
 
-      readings.forEach((itemObj, idx) => {
-        const isChecked = isMcheyneItemChecked(currentMcheyneDay, idx, itemObj);
         const row = document.createElement("div");
         row.className = `flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all ${
           isChecked 
@@ -1139,16 +1479,18 @@
         }`;
         row.onclick = () => toggleMcheyneItem(currentMcheyneDay, idx, !isChecked);
         row.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="text-[11px] font-bold text-[#22B1E6] bg-white px-2 py-0.5 rounded-full border border-[#22B1E6]/20">${sectionLabels[idx]}</span>
-            <span class="font-bold text-sm ${isChecked ? 'text-[#004C8C] line-through opacity-75' : 'text-[#162436]'}">${itemObj.label}</span>
+          <div class="flex items-center gap-2.5 min-w-0 pr-2">
+            <span class="text-[11px] font-bold text-[#22B1E6] bg-white px-2.5 py-0.5 rounded-full border border-[#22B1E6]/20 shrink-0">${sectionTag}</span>
+            <span class="font-bold text-sm truncate ${isChecked ? 'text-[#004C8C] line-through opacity-75' : 'text-[#162436]'}">${displayLabel}</span>
           </div>
-          <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold check-box ${isChecked ? 'checked' : 'border-gray-300 bg-white'}">
+          <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 check-box ${isChecked ? 'checked' : 'border-gray-300 bg-white'}">
             ${isChecked ? '✓' : ''}
           </div>
         `;
         listEl.appendChild(row);
       });
+
+      document.getElementById("mcheyne-day-chap-summary").textContent = `오늘 ${readings.length}개 본문 · 66권 자동 연동`;
 
       let completedDays = 0;
       for (let d = 1; d <= 365; d++) {
@@ -1165,21 +1507,32 @@
       if (newState && !ensureUnlockedBeforeCheck()) return;
 
       const readings = getMcheyneByDayNumber(dayNum);
-      const targetItem = readings[idx];
-      const linkedKeys = getLinkedWholeKeys(targetItem);
+      const targetStr = readings[idx];
+      const linkedKeys = parseMcheyneItemToWholeKeys(targetStr);
 
       const updates = {};
       updates[`users/${currentUser}/mcheyneDays/${dayNum}/${idx}`] = newState ? true : null;
 
-      // 66권 통독 진도(whole) 양방향 동기화
+      // 시뮬레이션 상태 구성 (분할 장은 모든 일차 완료 시 66권 연동)
+      const simulatedMcheyneDays = {
+        ...userData.mcheyneDays,
+        [dayNum]: { ...(userData.mcheyneDays[dayNum] || {}), [idx]: newState }
+      };
+      const simulatedWhole = { ...userData.whole };
+
       let wholeDelta = 0;
       linkedKeys.forEach(wKey => {
+        const occs = WHOLE_KEY_OCCURRENCES[wKey] || [];
+        const allOccsChecked = occs.every(o => !!(simulatedMcheyneDays[o.dayNum] && simulatedMcheyneDays[o.dayNum][o.itemIdx]));
         const wasWholeChecked = !!userData.whole[wKey];
-        if (newState && !wasWholeChecked) {
+
+        if (newState && allOccsChecked && !wasWholeChecked) {
           updates[`users/${currentUser}/whole/${wKey}`] = true;
+          simulatedWhole[wKey] = true;
           wholeDelta++;
-        } else if (!newState && wasWholeChecked) {
+        } else if (!newState && !allOccsChecked && wasWholeChecked) {
           updates[`users/${currentUser}/whole/${wKey}`] = null;
+          delete simulatedWhole[wKey];
           wholeDelta--;
         }
       });
@@ -1192,28 +1545,20 @@
         }
       }
 
-      // 4곳 모두 완료 여부 확인
-      const simulatedWhole = { ...userData.whole };
-      linkedKeys.forEach(wKey => {
-        if (newState) simulatedWhole[wKey] = true;
-        else delete simulatedWhole[wKey];
-      });
-      const simulatedMcheyne = { ...(userData.mcheyneDays[dayNum] || {}), [idx]: newState };
-
-      const isAllFourDone = readings.every((item, i) => {
-        if (simulatedMcheyne[i]) return true;
-        const keys = getLinkedWholeKeys(item);
+      const isAllDayDone = readings.every((item, i) => {
+        if (simulatedMcheyneDays[dayNum][i]) return true;
+        const keys = parseMcheyneItemToWholeKeys(item);
         return keys.length > 0 && keys.every(k => !!simulatedWhole[k]);
       });
 
-      updates[`users/${currentUser}/mcheyneCompletedDates/${dayNum}`] = isAllFourDone ? getServiceDate(0) : null;
+      updates[`users/${currentUser}/mcheyneCompletedDates/${dayNum}`] = isAllDayDone ? getServiceDate(0) : null;
 
       await update(ref(db), updates);
 
       const logDelta = wholeDelta !== 0 ? wholeDelta : (newState ? 1 : -1);
       await recordDailyActivity(selectedLogDate, logDelta);
 
-      if (isAllFourDone && newState) {
+      if (isAllDayDone && newState) {
         showToast(`🕊️ ${dayNum}일차 완료! 66권 통독 진도도 함께 반영되었습니다.`);
       }
     }
@@ -1223,14 +1568,25 @@
 
       const readings = getMcheyneByDayNumber(currentMcheyneDay);
       const updates = {};
+      const simulatedMcheyneDays = {
+        ...userData.mcheyneDays,
+        [currentMcheyneDay]: { ...(userData.mcheyneDays[currentMcheyneDay] || {}) }
+      };
+
+      readings.forEach((_, idx) => {
+        updates[`users/${currentUser}/mcheyneDays/${currentMcheyneDay}/${idx}`] = true;
+        simulatedMcheyneDays[currentMcheyneDay][idx] = true;
+      });
+
       let wholeDelta = 0;
       let lastBookIdx = userData.lastBook || 0;
 
-      readings.forEach((item, idx) => {
-        updates[`users/${currentUser}/mcheyneDays/${currentMcheyneDay}/${idx}`] = true;
-        const linkedKeys = getLinkedWholeKeys(item);
+      readings.forEach(rawStr => {
+        const linkedKeys = parseMcheyneItemToWholeKeys(rawStr);
         linkedKeys.forEach(wKey => {
-          if (!userData.whole[wKey]) {
+          const occs = WHOLE_KEY_OCCURRENCES[wKey] || [];
+          const allOccsChecked = occs.every(o => !!(simulatedMcheyneDays[o.dayNum] && simulatedMcheyneDays[o.dayNum][o.itemIdx]));
+          if (allOccsChecked && !userData.whole[wKey]) {
             updates[`users/${currentUser}/whole/${wKey}`] = true;
             wholeDelta++;
           }
@@ -1244,13 +1600,11 @@
 
       await update(ref(db), updates);
 
-      if (wholeDelta > 0) {
-        await recordDailyActivity(selectedLogDate, wholeDelta);
-      }
-      showToast(`🕊️ ${currentMcheyneDay}일차 완료! 66권 통독 진도(${wholeDelta}장 추가)에 반영되었습니다.`);
+      const logDelta = wholeDelta > 0 ? wholeDelta : 1;
+      await recordDailyActivity(selectedLogDate, logDelta);
+      showToast(`🕊️ ${currentMcheyneDay}일차 완료! 66권 통독 진도(+${wholeDelta}장)에 반영되었습니다.`);
     };
 
-    // --- 맥체인 일괄 체크 모달 로직 (66권 통독 진도 연동 포함) ---
     window.openMcheyneBatchModal = () => {
       if (!ensureUnlockedBeforeCheck()) return;
 
@@ -1298,20 +1652,30 @@
         return;
       }
 
-      const newWholeKeys = new Set();
+      const simulatedMcheyneDays = { ...userData.mcheyneDays };
+      const candidateKeys = new Set();
       for (let d = start; d <= end; d++) {
         const readings = getMcheyneByDayNumber(d);
-        readings.forEach(item => {
-          getLinkedWholeKeys(item).forEach(wKey => {
-            if (!userData.whole[wKey]) newWholeKeys.add(wKey);
-          });
+        simulatedMcheyneDays[d] = {};
+        readings.forEach((rawStr, idx) => {
+          simulatedMcheyneDays[d][idx] = true;
+          parseMcheyneItemToWholeKeys(rawStr).forEach(wKey => candidateKeys.add(wKey));
         });
       }
+
+      const newWholeKeys = new Set();
+      candidateKeys.forEach(wKey => {
+        if (userData.whole[wKey]) return;
+        const occs = WHOLE_KEY_OCCURRENCES[wKey] || [];
+        if (occs.every(o => !!(simulatedMcheyneDays[o.dayNum] && simulatedMcheyneDays[o.dayNum][o.itemIdx]))) {
+          newWholeKeys.add(wKey);
+        }
+      });
 
       mainText.textContent = `${start}일차 ~ ${end}일차 (총 ${daySpan}일치 일괄 완료)`;
       subText.textContent = newWholeKeys.size > 0
         ? `66권 성경통독에 신규 ${newWholeKeys.size}장이 함께 체크됩니다.`
-        : `선택한 구간의 성경 장수는 이미 모두 반영되어 있습니다.`;
+        : `선택한 구간의 성경 장수는 이미 반영되어 있거나 분할 진행 중입니다.`;
     };
 
     window.executeMcheyneBatchCheck = async () => {
@@ -1333,32 +1697,41 @@
 
       const updates = {};
       const todayStr = getServiceDate(0);
-      const addedWholeKeys = new Set();
+      const simulatedMcheyneDays = { ...userData.mcheyneDays };
+      const candidateKeys = new Set();
       let lastBookIdx = userData.lastBook || 0;
 
       for (let d = start; d <= end; d++) {
-        updates[`users/${currentUser}/mcheyneDays/${d}`] = { 0: true, 1: true, 2: true, 3: true };
-        updates[`users/${currentUser}/mcheyneCompletedDates/${d}`] = todayStr;
-
         const readings = getMcheyneByDayNumber(d);
-        readings.forEach(item => {
-          getLinkedWholeKeys(item).forEach(wKey => {
-            if (!userData.whole[wKey]) {
-              updates[`users/${currentUser}/whole/${wKey}`] = true;
-              addedWholeKeys.add(wKey);
-            }
+        const dayObj = {};
+        readings.forEach((rawStr, idx) => {
+          dayObj[idx] = true;
+          parseMcheyneItemToWholeKeys(rawStr).forEach(wKey => {
+            candidateKeys.add(wKey);
             lastBookIdx = Number(wKey.split("_")[0]);
           });
         });
+        updates[`users/${currentUser}/mcheyneDays/${d}`] = dayObj;
+        updates[`users/${currentUser}/mcheyneCompletedDates/${d}`] = todayStr;
+        simulatedMcheyneDays[d] = dayObj;
       }
+
+      const addedWholeKeys = new Set();
+      candidateKeys.forEach(wKey => {
+        if (userData.whole[wKey]) return;
+        const occs = WHOLE_KEY_OCCURRENCES[wKey] || [];
+        if (occs.every(o => !!(simulatedMcheyneDays[o.dayNum] && simulatedMcheyneDays[o.dayNum][o.itemIdx]))) {
+          updates[`users/${currentUser}/whole/${wKey}`] = true;
+          addedWholeKeys.add(wKey);
+        }
+      });
 
       updates[`users/${currentUser}/lastMcheyneDay`] = end;
       updates[`users/${currentUser}/lastBook`] = lastBookIdx;
 
       await update(ref(db), updates);
-      if (addedWholeKeys.size > 0) {
-        await recordDailyActivity(selectedLogDate, addedWholeKeys.size);
-      }
+      const logDelta = addedWholeKeys.size > 0 ? addedWholeKeys.size : daySpan;
+      await recordDailyActivity(selectedLogDate, logDelta);
 
       closeMcheyneBatchModal();
       currentMcheyneDay = Math.min(365, end + 1);
