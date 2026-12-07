@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>청년부 성경읽기 체크</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #F4F6F9; color: #191F28; -webkit-tap-highlight-color: transparent; }
+    .card { background: #FFFFFF; border-radius: 20px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04); }
+    .btn-primary { background-color: #3182F6; color: white; transition: all 0.15s ease; }
+    .btn-primary:active { transform: scale(0.98); background-color: #1B64DA; }
+    .check-box { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+    .check-box.checked { background-color: #3182F6; border-color: #3182F6; color: white; }
+    /* 스크롤바 숨김 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { transform: translate(-50%, 20px) scale(0.9); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    .toast-anim { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toast-content" class="bg-gray-900/95 text-white px-5 py-3.5 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 whitespace-nowrap"></div>
+  </div>
+
+  <!-- 1. 로그인(이름 입력) 화면 -->
+  <div id="login-view" class="max-w-md mx-auto px-5 pt-16">
+    <div class="card p-7">
+      <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-5">📖</div>
+      <h1 class="text-2xl font-bold tracking-tight mb-2">함께 읽는 성경통독</h1>
+      <p class="text-sm text-gray-500 mb-6">본인의 이름을 입력하고 오늘의 말씀을 체크해 보세요.<br><span class="text-xs text-blue-600 font-medium">* 하루 기준: 매일 새벽 04:00 ~ 익일 새벽 03:59</span></p>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1.5">이름 입력</label>
+          <input type="text" id="name-input" placeholder="예: 신창현" list="member-datalist"
+            class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blue-500 text-base font-medium" />
+          <datalist id="member-datalist"></datalist>
+          <p id="login-error" class="text-xs text-red-500 mt-1.5 hidden">명단에 등록된 정확한 이름을 입력해 주세요.</p>
+        </div>
+        <button onclick="handleLogin()" class="w-full btn-primary py-3.5 rounded-xl font-bold text-base shadow-sm">
+          성경읽기 시작하기
+        </button>
+      </div>
+
+      <div class="mt-8 pt-5 border-t border-gray-100 flex justify-between items-center text-xs text-gray-400">
+        <span>형제 14명 · 자매 11명</span>
+        <button onclick="openAdminModal()" class="text-gray-500 hover:text-gray-800 font-medium underline">관리자 현황판</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 메인 성경읽기 화면 -->
+  <div id="main-view" class="max-w-md mx-auto px-4 pt-5 hidden">
+    <!-- 상단 헤더 -->
+    <header class="flex items-center justify-between mb-4 px-1">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="user-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600">형제</span>
+          <h2 class="text-lg font-bold"><span id="display-username"></span>님</h2>
+          <span id="streak-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-600">🔥 0일 연속</span>
+        </div>
+        <p class="text-xs text-gray-400 mt-0.5" id="service-date-label">기준일 로딩중...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openAdminModal()" class="text-xs bg-white border border-gray-200 px-3 py-1.5 rounded-lg font-medium text-gray-600">관리자</button>
+        <button onclick="handleLogout()" class="text-xs bg-gray-200/70 px-2.5 py-1.5 rounded-lg font-medium text-gray-600">변경</button>
+      </div>
+    </header>
+
+    <!-- 모드 전환 탭 -->
+    <div class="bg-gray-200/80 p-1 rounded-2xl flex mb-4">
+      <button id="tab-mcheyne" onclick="switchMode('mcheyne')" class="flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-gray-900 shadow-sm transition-all">
+        📅 맥체인 읽기표
+      </button>
+      <button id="tab-whole" onclick="switchMode('whole')" class="flex-1 py-2.5 text-sm font-bold rounded-xl text-gray-500 transition-all">
+        📚 66권 순차통독
+      </button>
+    </div>
+
+    <!-- 모드 A: 맥체인 성경읽기 -->
+    <section id="section-mcheyne" class="space-y-4">
+      <!-- 날짜 이동 네비게이션 -->
+      <div class="card p-4 flex items-center justify-between">
+        <button onclick="changeMcheyneDate(-1)" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center font-bold text-gray-600">◀</button>
+        <div class="text-center">
+          <div class="text-xs font-semibold text-blue-600" id="mcheyne-day-tag">오늘의 말씀</div>
+          <div class="text-base font-bold text-gray-900" id="mcheyne-date-title">12월 7일 (341일차)</div>
+        </div>
+        <button id="btn-next-date" onclick="changeMcheyneDate(1)" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center font-bold text-gray-600 disabled:opacity-30">▶</button>
+      </div>
+
+      <!-- 맥체인 체크 카드 -->
+      <div class="card p-5">
+        <div class="flex justify-between items-center mb-3">
+          <span class="text-xs font-semibold text-gray-500">오늘 읽을 본문 (4곳)</span>
+          <button onclick="checkAllMcheyneToday()" class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">전체 완료</button>
+        </div>
+        <div id="mcheyne-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 맥체인 전체 진행률 -->
+      <div class="card p-5">
+        <div class="flex justify-between text-xs font-semibold mb-2">
+          <span class="text-gray-600">맥체인 연간 진도율</span>
+          <span class="text-blue-600" id="mcheyne-progress-text">0% (0/365일)</span>
+        </div>
+        <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+          <div id="mcheyne-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 모드 B: 66권 순차 통독 -->
+    <section id="section-whole" class="space-y-4 hidden">
+      <!-- 전체 진도 및 완독 리셋 카드 -->
+      <div class="card p-5">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md" id="whole-round-badge">현재 1독 진행 중</span>
+          <span class="text-xs font-bold text-gray-700" id="whole-progress-text">0 / 1,189장 (0.0%)</span>
+        </div>
+        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden mt-2.5">
+          <div id="whole-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- 100% 완독 시 나타나는 처음부터 읽기 버튼 -->
+        <div id="complete-reset-box" class="hidden mt-4 pt-4 border-t border-gray-100 text-center">
+          <p class="text-sm font-bold text-emerald-700 mb-2">🎉 성경 66권 전체 완독을 축하합니다!</p>
+          <button onclick="resetWholeBible()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-sm">
+            🔄 처음부터 다시 읽기 (다음 회독 시작)
+          </button>
+        </div>
+      </div>
+
+      <!-- 성경 권 선택 -->
+      <div class="card p-5">
+        <div class="flex gap-2 mb-4">
+          <select id="book-select" onchange="renderChapters()" class="flex-1 px-3.5 py-3 rounded-xl border border-gray-200 font-bold text-sm bg-white focus:outline-none focus:border-blue-500"></select>
+          <button onclick="toggleWholeBook()" class="px-3.5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 whitespace-nowrap">
+            이 권 전체체크
+          </button>
+        </div>
+        <div id="chapter-grid" class="grid grid-cols-5 gap-2"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3. 관리자 비밀번호 모달 -->
+  <div id="admin-modal" class="fixed inset-0 bg-black/40 z-40 hidden flex items-center justify-center px-5">
+    <div class="card w-full max-w-xs p-6">
+      <h3 class="text-lg font-bold mb-1">관리자 인증</h3>
+      <p class="text-xs text-gray-500 mb-4">전체 성경읽기 현황을 보려면 비밀번호를 입력하세요.</p>
+      <input type="password" id="admin-pw-input" placeholder="비밀번호 입력" class="w-full px-4 py-3 rounded-xl border border-gray-200 mb-3 text-center tracking-widest font-bold" />
+      <div class="flex gap-2">
+        <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 font-semibold text-sm text-gray-600">취소</button>
+        <button onclick="verifyAdmin()" class="flex-1 py-2.5 rounded-xl btn-primary font-semibold text-sm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 관리자 대시보드 화면 -->
+  <div id="admin-view" class="max-w-2xl mx-auto px-4 pt-5 hidden">
+    <header class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-xl font-bold">📊 관리자 전체 현황</h2>
+        <p class="text-xs text-gray-500" id="admin-date-subtitle"></p>
+      </div>
+      <button onclick="closeAdminView()" class="px-3.5 py-2 rounded-xl bg-gray-800 text-white text-xs font-bold">돌아가기</button>
+    </header>
+
+    <!-- 카톡 공지 복사 카드 -->
+    <div class="card p-5 mb-4 bg-gradient-to-br from-yellow-50 to-amber-50/50 border border-yellow-200/70">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-amber-800">💬 카카오톡방 공유용 현황</span>
+        <input type="date" id="admin-target-date" onchange="renderAdminDashboard()" class="text-xs bg-white border border-amber-200 rounded-lg px-2 py-1 font-semibold text-gray-700" />
+      </div>
+      <div id="kakao-preview" class="bg-white/90 p-3.5 rounded-xl text-sm text-gray-800 font-medium mb-3 border border-amber-100 whitespace-pre-line"></div>
+      <button onclick="copyKakaoMessage()" class="w-full py-3 rounded-xl bg-[#FEE500] hover:bg-[#FDD835] text-[#191919] font-bold text-sm shadow-sm flex items-center justify-center gap-1.5">
+        📋 카톡방 안내 문구 복사하기
+      </button>
+    </div>
+
+    <!-- 전체 명단 현황 표 -->
+    <div class="card p-5">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-base">전체 인원 현황 (25명)</h3>
+        <span class="text-xs text-gray-400">맥체인(선택일) / 66권 누적</span>
+      </div>
+      
+      <div class="mb-5">
+        <div class="text-xs font-bold text-blue-600 mb-2">형제 (14명)</div>
+        <div id="admin-brothers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <div>
+        <div class="text-xs font-bold text-pink-600 mb-2">자매 (11명)</div>
+        <div id="admin-sisters-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK 및 앱 로직 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    // 1. Firebase 설정 (사용자 제공 Config 적용 완료)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyBlD6i7g5bCHtBydGUz30gi11oSqvc6g",
+      authDomain: "bible-read-a339b.firebaseapp.com",
+      databaseURL: "https://bible-read-a339b-default-rtdb.firebaseio.com",
+      projectId: "bible-read-a339b",
+      storageBucket: "bible-read-a339b.firebasestorage.app",
+      messagingSenderId: "646196260865",
+      appId: "1:646196260865:web:c4f0a03df62e23291fd000"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // 2. 기본 상수 및 명단 설정
+    const ADMIN_PASSWORD = "1234"; // 관리자 비밀번호 (원하는 숫자로 수정 가능)
+    const BROTHERS = ["신창현", "김호진", "강대규", "강민구", "고병인", "김시우", "김진범", "이신섭", "양인수", "이영현", "임세빈", "정형기", "홍정의", "김도건"];
+    const SISTERS = ["김다혜", "이주화", "김은혜", "김혜련", "김유나", "심규리", "우정연", "유승비", "임민해", "라유리", "한가은"];
+    const ALL_MEMBERS = [...BROTHERS, ...SISTERS];
+
+    // 성경 66권 장수 데이터 (총 1,189장)
+    const BIBLE_BOOKS = [
+      ["창세기",50],["출애굽기",40],["레위기",27],["민수기",36],["신명기",34],["여호수아",24],["사사기",21],["룻기",4],
+      ["사무엘상",31],["사무엘하",24],["열왕기상",22],["열왕기하",25],["역대상",29],["역대하",36],["에스라",10],["느헤미야",13],
+      ["에스더",10],["욥기",42],["시편",150],["잠언",31],["전도서",12],["아가",8],["이사야",66],["예레미야",52],["예레미야애가",5],
+      ["에스겔",48],["다니엘",12],["호세아",14],["요엘",3],["아모스",9],["오바댜",1],["요나",4],["미가",7],["나훔",3],["하박국",3],
+      ["스바냐",3],["학개",2],["스가랴",14],["말라기",4],
+      ["마태복음",28],["마가복음",16],["누가복음",24],["요한복음",21],["사도행전",28],["로마서",16],["고린도전서",16],["고린도후서",13],
+      ["갈라디아서",6],["에베소서",6],["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],
+      ["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],["베드로전서",5],["베드로후서",3],["요한일서",5],
+      ["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]
+    ];
+
+    // 맥체인 4트랙 순환 생성기 (365일 분량 자동 매핑)
+    const TRACK_1 = expandBooks([["창세기",50],["에스라",10],["마태복음",28],["사도행전",28],["창세기",50],["에스라",10],["마태복음",28],["사도행전",28]]);
+    const TRACK_2 = expandBooks([["출애굽기",40],["느헤미야",13],["마가복음",16],["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],["베드로전서",5],["베드로후서",3],["요한일서",5],["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]]);
+    const TRACK_3 = expandBooks([["레위기",27],["민수기",36],["신명기",34],["여호수아",24],["사사기",21],["룻기",4],["사무엘상",31],["사무엘하",24],["열왕기상",22],["열왕기하",25],["역대상",29],["역대하",36],["에스더",10]]);
+    const TRACK_4 = expandBooks([["욥기",42],["시편",150],["잠언",31],["전도서",12],["아가",8],["이사야",66],["예레미야",52],["예레미야애가",5],["에스겔",48],["다니엘",12],["호세아",14],["요엘",3],["아모스",9],["오바댜",1],["요나",4],["미가",7],["나훔",3],["하박국",3],["스바냐",3],["학개",2],["스가랴",14],["말라기",4]]);
+
+    function expandBooks(list) {
+      const arr = [];
+      list.forEach(([name, count]) => {
+        for (let i = 1; i <= count; i++) arr.push(`${name} ${i}장`);
+      });
+      return arr;
+    }
+
+    function getMcheyneReadings(dateStr) {
+      const d = new Date(dateStr + "T00:00:00");
+      const start = new Date(d.getFullYear(), 0, 0);
+      const diff = d - start;
+      const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24)); // 1 ~ 365
+      const idx = (dayOfYear - 1) % 365;
+      return {
+        dayOfYear,
+        readings: [
+          TRACK_1[idx % TRACK_1.length],
+          TRACK_2[idx % TRACK_2.length],
+          TRACK_3[idx % TRACK_3.length],
+          TRACK_4[idx % TRACK_4.length]
+        ]
+      };
+    }
+
+    // 3. 새벽 04시 기준 날짜 계산 함수
+    function getServiceDate(offsetDays = 0) {
+      const now = new Date();
+      // 현재 시각에서 4시간을 빼서 새벽 00:00~03:59를 전날로 취급
+      const adjusted = new Date(now.getTime() - 4 * 60 * 60 * 1000);
+      adjusted.setDate(adjusted.getDate() + offsetDays);
+      const y = adjusted.getFullYear();
+      const m = String(adjusted.getMonth() + 1).padStart(2, '0');
+      const d = String(adjusted.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // 앱 상태 변수
+    let currentUser = localStorage.getItem("bible_user") || "";
+    let currentMode = "mcheyne";
+    let mcheyneOffset = 0; // 0 = 오늘(새벽4시 기준), -1 = 어제 ...
+    let userData = { mcheyne: {}, whole: {}, round: 1 };
+    let allUsersData = {};
+
+    // 초기화 실행
+    window.addEventListener("DOMContentLoaded", () => {
+      const datalist = document.getElementById("member-datalist");
+      ALL_MEMBERS.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        datalist.appendChild(opt);
+      });
+
+      const bookSelect = document.getElementById("book-select");
+      BIBLE_BOOKS.forEach(([name, count], idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${name} (${count}장)`;
+        bookSelect.appendChild(opt);
+      });
+
+      if (currentUser && ALL_MEMBERS.includes(currentUser)) {
+        enterMainApp(currentUser);
+      }
+    });
+
+    // 토스트 알림 함수
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const content = document.getElementById("toast-content");
+      content.innerHTML = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("toast-anim");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3200);
+    }
+
+    // 로그인 처리
+    window.handleLogin = () => {
+      const input = document.getElementById("name-input").value.trim();
+      if (!ALL_MEMBERS.includes(input)) {
+        document.getElementById("login-error").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("login-error").classList.add("hidden");
+      localStorage.setItem("bible_user", input);
+      enterMainApp(input);
+    };
+
+    window.handleLogout = () => {
+      localStorage.removeItem("bible_user");
+      currentUser = "";
+      document.getElementById("main-view").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+    };
+
+    function enterMainApp(name) {
+      currentUser = name;
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("main-view").classList.remove("hidden");
+      document.getElementById("display-username").textContent = name;
+      
+      const isBrother = BROTHERS.includes(name);
+      const badge = document.getElementById("user-badge");
+      badge.textContent = isBrother ? "형제" : "자매";
+      badge.className = isBrother 
+        ? "text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600"
+        : "text-xs font-bold px-2 py-0.5 rounded-md bg-pink-50 text-pink-600";
+
+      const todayStr = getServiceDate(0);
+      document.getElementById("service-date-label").textContent = `기준일: ${todayStr} (새벽 4시 전환)`;
+
+      // 실시간 Firebase 구독
+      const userRef = ref(db, `users/${name}`);
+      onValue(userRef, (snapshot) => {
+        const val = snapshot.val() || {};
+        userData = {
+          mcheyne: val.mcheyne || {},
+          whole: val.whole || {},
+          round: val.round || 1
+        };
+        renderMcheyne();
+        renderWholeSummary();
+        renderChapters();
+        updateStreakUI();
+      });
+    }
+
+    // 모드 전환
+    window.switchMode = (mode) => {
+      currentMode = mode;
+      const tabM = document.getElementById("tab-mcheyne");
+      const tabW = document.getElementById("tab-whole");
+      const secM = document.getElementById("section-mcheyne");
+      const secW = document.getElementById("section-whole");
+
+      if (mode === "mcheyne") {
+        tabM.className = "flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-gray-900 shadow-sm transition-all";
+        tabW.className = "flex-1 py-2.5 text-sm font-bold rounded-xl text-gray-500 transition-all";
+        secM.classList.remove("hidden");
+        secW.classList.add("hidden");
+      } else {
+        tabW.className = "flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-gray-900 shadow-sm transition-all";
+        tabM.className = "flex-1 py-2.5 text-sm font-bold rounded-xl text-gray-500 transition-all";
+        secW.classList.remove("hidden");
+        secM.classList.add("hidden");
+      }
+    };
+
+    // 맥체인 날짜 이동 (오늘 이후로는 이동 불가, 전날로는 무제한 이동 가능)
+    window.changeMcheyneDate = (delta) => {
+      if (mcheyneOffset + delta > 0) return;
+      mcheyneOffset += delta;
+      renderMcheyne();
+    };
+
+    function renderMcheyne() {
+      const targetDate = getServiceDate(mcheyneOffset);
+      const { dayOfYear, readings } = getMcheyneReadings(targetDate);
+      const [y, m, d] = targetDate.split("-");
+
+      document.getElementById("mcheyne-day-tag").textContent = mcheyneOffset === 0 ? "오늘의 말씀" : `${Math.abs(mcheyneOffset)}일 전 말씀`;
+      document.getElementById("mcheyne-date-title").textContent = `${Number(m)}월 ${Number(d)}일 (${dayOfYear}일차)`;
+      document.getElementById("btn-next-date").disabled = (mcheyneOffset >= 0);
+
+      const dayChecks = userData.mcheyne[targetDate] || {};
+      const listEl = document.getElementById("mcheyne-list");
+      listEl.innerHTML = "";
+
+      readings.forEach((passage, idx) => {
+        const isChecked = !!dayChecks[idx];
+        const row = document.createElement("div");
+        row.className = `flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-blue-50/50 border-blue-200' : 'bg-gray-50/70 border-gray-100'}`;
+        row.onclick = () => toggleMcheyneItem(targetDate, idx, !isChecked);
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-gray-400 w-4">${idx + 1}</span>
+            <span class="font-bold text-sm ${isChecked ? 'text-blue-700 line-through' : 'text-gray-800'}">${passage}</span>
+          </div>
+          <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold check-box ${isChecked ? 'checked' : 'border-gray-300 bg-white'}">
+            ${isChecked ? '✓' : ''}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      // 연간 진도율 계산 (4개 모두 체크된 일수 기준)
+      let completedDays = 0;
+      Object.values(userData.mcheyne).forEach(obj => {
+        if (obj && obj[0] && obj[1] && obj[2] && obj[3]) completedDays++;
+      });
+      const pct = Math.min(100, Math.round((completedDays / 365) * 100));
+      document.getElementById("mcheyne-progress-text").textContent = `${pct}% (${completedDays}/365일)`;
+      document.getElementById("mcheyne-progress-bar").style.width = `${pct}%`;
+    }
+
+    async function toggleMcheyneItem(dateStr, idx, newState) {
+      const itemRef = ref(db, `users/${currentUser}/mcheyne/${dateStr}/${idx}`);
+      await set(itemRef, newState ? true : null);
+
+      // 오늘 분량 4개를 모두 완료한 순간 연속 읽기 체크 및 알림
+      if (newState && dateStr === getServiceDate(0)) {
+        const updatedDay = { ...(userData.mcheyne[dateStr] || {}), [idx]: true };
+        if (updatedDay[0] && updatedDay[1] && updatedDay[2] && updatedDay[3]) {
+          const streak = calculateStreak({ ...userData.mcheyne, [dateStr]: updatedDay });
+          if (streak >= 2) {
+            showToast(`🔥 <b>${streak}일 연속</b> 성경읽기를 달성했습니다!`);
+          } else {
+            showToast(`🎉 오늘의 맥체인 성경읽기를 완료했습니다!`);
+          }
+        }
+      }
+    }
+
+    window.checkAllMcheyneToday = async () => {
+      const targetDate = getServiceDate(mcheyneOffset);
+      const dayRef = ref(db, `users/${currentUser}/mcheyne/${targetDate}`);
+      await set(dayRef, { 0: true, 1: true, 2: true, 3: true });
+
+      if (targetDate === getServiceDate(0)) {
+        const streak = calculateStreak({ ...userData.mcheyne, [targetDate]: { 0: true, 1: true, 2: true, 3: true } });
+        if (streak >= 2) {
+          showToast(`🔥 <b>${streak}일 연속</b> 성경읽기를 달성했습니다!`);
+        } else {
+          showToast(`🎉 오늘의 맥체인 성경읽기를 모두 완료했습니다!`);
+        }
+      }
+    };
+
+    // 연속 읽기 계산 로직
+    function calculateStreak(mcheyneMap) {
+      let streak = 0;
+      let offset = 0;
+      // 오늘 아직 다 안 읽었더라도 어제까지 연속 읽었는지 확인 가능하게 처리
+      const todayStr = getServiceDate(0);
+      const todayObj = mcheyneMap[todayStr];
+      const isTodayDone = todayObj && todayObj[0] && todayObj[1] && todayObj[2] && todayObj[3];
+      if (!isTodayDone) offset = -1;
+
+      while (true) {
+        const dStr = getServiceDate(offset);
+        const obj = mcheyneMap[dStr];
+        if (obj && obj[0] && obj[1] && obj[2] && obj[3]) {
+          streak++;
+          offset--;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function updateStreakUI() {
+      const streak = calculateStreak(userData.mcheyne);
+      const badge = document.getElementById("streak-badge");
+      if (streak >= 2) {
+        badge.textContent = `🔥 ${streak}일 연속`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    // 66권 통독 렌더링
+    function renderWholeSummary() {
+      const totalRead = Object.keys(userData.whole).filter(k => userData.whole[k]).length;
+      const pct = ((totalRead / 1189) * 100).toFixed(1);
+      document.getElementById("whole-round-badge").textContent = `현재 ${userData.round}독 진행 중`;
+      document.getElementById("whole-progress-text").textContent = `${totalRead} / 1,189장 (${pct}%)`;
+      document.getElementById("whole-progress-bar").style.width = `${pct}%`;
+
+      const resetBox = document.getElementById("complete-reset-box");
+      if (totalRead >= 1189) {
+        resetBox.classList.remove("hidden");
+      } else {
+        resetBox.classList.add("hidden");
+      }
+    }
+
+    window.renderChapters = () => {
+      const bookIdx = Number(document.getElementById("book-select").value);
+      const [bookName, chapCount] = BIBLE_BOOKS[bookIdx];
+      const grid = document.getElementById("chapter-grid");
+      grid.innerHTML = "";
+
+      for (let c = 1; c <= chapCount; c++) {
+        const key = `${bookIdx}_${c}`;
+        const isChecked = !!userData.whole[key];
+        const btn = document.createElement("button");
+        btn.className = `py-2.5 rounded-xl text-xs font-bold border transition-all ${
+          isChecked ? "bg-emerald-500 border-emerald-500 text-white shadow-sm" : "bg-gray-50 border-gray-200 text-gray-700"
+        }`;
+        btn.textContent = `${c}장`;
+        btn.onclick = () => toggleWholeChapter(key, !isChecked);
+        grid.appendChild(btn);
+      }
+    };
+
+    async function toggleWholeChapter(key, newState) {
+      const chapRef = ref(db, `users/${currentUser}/whole/${key}`);
+      await set(chapRef, newState ? true : null);
+      if (newState) {
+        const nextTotal = Object.keys(userData.whole).filter(k => userData.whole[k]).length + 1;
+        if (nextTotal === 1189) {
+          showToast(`🎊 대단합니다! 성경 66권 ${userData.round}독을 완독하셨습니다!`);
+        }
+      }
+    }
+
+    window.toggleWholeBook = async () => {
+      const bookIdx = Number(document.getElementById("book-select").value);
+      const [, chapCount] = BIBLE_BOOKS[bookIdx];
+      let allChecked = true;
+      for (let c = 1; c <= chapCount; c++) {
+        if (!userData.whole[`${bookIdx}_${c}`]) { allChecked = false; break; }
+      }
+      const updates = {};
+      for (let c = 1; c <= chapCount; c++) {
+        updates[`users/${currentUser}/whole/${bookIdx}_${c}`] = allChecked ? null : true;
+      }
+      await update(ref(db), updates);
+    };
+
+    window.resetWholeBible = async () => {
+      if (!confirm("현재 완독 기록을 초기화하고 다음 회독을 처음부터 시작할까요?")) return;
+      const nextRound = (userData.round || 1) + 1;
+      await update(ref(db, `users/${currentUser}`), {
+        whole: null,
+        round: nextRound
+      });
+      showToast(`📖 ${nextRound}독이 시작되었습니다! 화이팅!`);
+    };
+
+    // 4. 관리자 기능
+    window.openAdminModal = () => {
+      document.getElementById("admin-pw-input").value = "";
+      document.getElementById("admin-modal").classList.remove("hidden");
+    };
+
+    window.closeAdminModal = () => {
+      document.getElementById("admin-modal").classList.add("hidden");
+    };
+
+    window.verifyAdmin = () => {
+      const pw = document.getElementById("admin-pw-input").value;
+      if (pw !== ADMIN_PASSWORD) {
+        alert("비밀번호가 일치하지 않습니다.");
+        return;
+      }
+      closeAdminModal();
+      openAdminView();
+    };
+
+    function openAdminView() {
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("main-view").classList.add("hidden");
+      document.getElementById("admin-view").classList.remove("hidden");
+
+      const targetInput = document.getElementById("admin-target-date");
+      if (!targetInput.value) targetInput.value = getServiceDate(0);
+
+      onValue(ref(db, "users"), (snapshot) => {
+        allUsersData = snapshot.val() || {};
+        renderAdminDashboard();
+      });
+    }
+
+    window.closeAdminView = () => {
+      document.getElementById("admin-view").classList.add("hidden");
+      if (currentUser) {
+        document.getElementById("main-view").classList.remove("hidden");
+      } else {
+        document.getElementById("login-view").classList.remove("hidden");
+      }
+    };
+
+    window.renderAdminDashboard = () => {
+      const targetDate = document.getElementById("admin-target-date").value || getServiceDate(0);
+      document.getElementById("admin-date-subtitle").textContent = `조회 기준일: ${targetDate} (새벽 4시 기준)`;
+
+      let checkedCount = 0;
+      const checkedNames = [];
+
+      const renderGroup = (names, containerId) => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        names.forEach(name => {
+          const u = allUsersData[name] || {};
+          const dayObj = (u.mcheyne && u.mcheyne[targetDate]) || {};
+          const readCountToday = [0, 1, 2, 3].filter(i => dayObj[i]).length;
+          const isDoneToday = readCountToday === 4;
+
+          if (isDoneToday) {
+            checkedCount++;
+            checkedNames.push(name);
+          }
+
+          const wholeCount = u.whole ? Object.keys(u.whole).filter(k => u.whole[k]).length : 0;
+          const wholePct = Math.round((wholeCount / 1189) * 100);
+          const round = u.round || 1;
+
+          const card = document.createElement("div");
+          card.className = `p-3 rounded-xl border flex items-center justify-between ${
+            isDoneToday ? "bg-blue-50/60 border-blue-200" : "bg-gray-50 border-gray-100"
+          }`;
+          card.innerHTML = `
+            <div>
+              <div class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                ${name}
+                <span class="text-[11px] font-medium text-gray-400">(${round}독 ${wholePct}%)</span>
+              </div>
+              <div class="text-xs text-gray-500 mt-0.5">맥체인: ${readCountToday}/4장</div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${
+              isDoneToday ? "bg-blue-600 text-white" : (readCountToday > 0 ? "bg-amber-100 text-amber-700" : "bg-gray-200 text-gray-500")
+            }">
+              ${isDoneToday ? "완료" : (readCountToday > 0 ? "읽는중" : "미체크")}
+            </span>
+          `;
+          container.appendChild(card);
+        });
+      };
+
+      renderGroup(BROTHERS, "admin-brothers-list");
+      renderGroup(SISTERS, "admin-sisters-list");
+
+      // 카톡방 공유 문구 업데이트
+      const [, m, d] = targetDate.split("-");
+      const msg = `📖 ${Number(m)}월 ${Number(d)}일 성경읽기 현황\n${checkedCount}명 체크하셨습니다! 모두 성경읽기 화이팅!\n${checkedNames.length > 0 ? `(완료: ${checkedNames.join(", ")})` : ""}`.trim();
+      document.getElementById("kakao-preview").textContent = msg;
+    };
+
+    window.copyKakaoMessage = async () => {
+      const text = document.getElementById("kakao-preview").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("📋 카카오톡 공지 문구가 복사되었습니다!");
+      } catch (e) {
+        alert("복사에 실패했습니다. 텍스트를 직접 길게 눌러 복사해 주세요.");
+      }
+    };
+  </script>
+</body>
+</html>
