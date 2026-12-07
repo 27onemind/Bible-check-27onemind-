@@ -66,25 +66,27 @@
         </div>
         <p class="text-xs text-gray-400 mt-0.5" id="service-date-label">기준일 로딩중...</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openAdminModal()" class="text-xs bg-white border border-gray-200 px-3 py-1.5 rounded-lg font-medium text-gray-600">관리자</button>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openCalendarModal()" title="나의 출석 달력" class="text-xs bg-white border border-gray-200 px-2.5 py-1.5 rounded-lg font-bold text-gray-700 flex items-center gap-1">
+          📅 <span class="hidden sm:inline">출석달력</span>
+        </button>
+        <button onclick="openAdminModal()" class="text-xs bg-white border border-gray-200 px-2.5 py-1.5 rounded-lg font-medium text-gray-600">관리자</button>
         <button onclick="handleLogout()" class="text-xs bg-gray-200/70 px-2.5 py-1.5 rounded-lg font-medium text-gray-600">변경</button>
       </div>
     </header>
 
-    <!-- 모드 전환 탭 (66권 통독이 메인, 맥체인이 보조) -->
+    <!-- 모드 전환 탭 (66권 통독 메인 / 맥체인 보조) -->
     <div class="bg-gray-200/80 p-1 rounded-2xl flex mb-4">
       <button id="tab-whole" onclick="switchMode('whole')" class="flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-gray-900 shadow-sm transition-all">
         📚 성경 66권 읽기
       </button>
       <button id="tab-mcheyne" onclick="switchMode('mcheyne')" class="flex-1 py-2.5 text-sm font-bold rounded-xl text-gray-500 transition-all">
-        📅 맥체인 읽기표
+        🔖 맥체인 읽기표
       </button>
     </div>
 
     <!-- 모드 A (메인): 66권 순차 통독 -->
     <section id="section-whole" class="space-y-4">
-      <!-- 전체 진도 및 완독 리셋 카드 -->
       <div class="card p-5">
         <div class="flex justify-between items-center mb-1">
           <div class="flex items-center gap-1.5">
@@ -97,7 +99,6 @@
           <div id="whole-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
 
-        <!-- 100% 완독 시 나타나는 처음부터 읽기 버튼 -->
         <div id="complete-reset-box" class="hidden mt-4 pt-4 border-t border-gray-100 text-center">
           <p class="text-sm font-bold text-emerald-700 mb-2">🎉 성경 66권 전체 완독을 축하합니다!</p>
           <button onclick="resetWholeBible()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-sm">
@@ -106,7 +107,6 @@
         </div>
       </div>
 
-      <!-- 성경 권 선택 및 장 체크 -->
       <div class="card p-5">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-semibold text-gray-500">성경 선택 (마지막 읽은 권 자동 이동)</span>
@@ -120,7 +120,6 @@
         </div>
         <div id="chapter-grid" class="grid grid-cols-5 gap-2"></div>
         
-        <!-- 다음 권 바로가기 버튼 -->
         <div id="next-book-nav" class="mt-4 pt-3 border-t border-gray-100 flex justify-end hidden">
           <button onclick="goToNextBook()" class="text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl flex items-center gap-1">
             다음 권으로 이동 (<span id="next-book-name"></span>) ▶
@@ -129,23 +128,28 @@
       </div>
     </section>
 
-    <!-- 모드 B (보조): 맥체인 성경읽기 -->
+    <!-- 모드 B (보조): 맥체인 성경읽기 (1일차 ~ 365일차 중심 + 우측 달력/일차 선택) -->
     <section id="section-mcheyne" class="space-y-4 hidden">
-      <!-- 날짜 이동 네비게이션 -->
+      <!-- 일차 이동 및 우측 달력/일차 선택 버튼 -->
       <div class="card p-4 flex items-center justify-between">
-        <button onclick="changeMcheyneDate(-1)" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center font-bold text-gray-600">◀</button>
+        <button id="btn-prev-mday" onclick="changeMcheyneDay(-1)" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center font-bold text-gray-600 disabled:opacity-30">◀</button>
         <div class="text-center">
-          <div class="text-xs font-semibold text-blue-600" id="mcheyne-day-tag">오늘의 말씀</div>
-          <div class="text-base font-bold text-gray-900" id="mcheyne-date-title">12월 7일 (341일차)</div>
+          <div class="text-xs font-semibold text-blue-600">맥체인 성경읽기표</div>
+          <div class="text-lg font-extrabold text-gray-900" id="mcheyne-day-title">1일차</div>
         </div>
-        <button id="btn-next-date" onclick="changeMcheyneDate(1)" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center font-bold text-gray-600 disabled:opacity-30">▶</button>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-next-mday" onclick="changeMcheyneDay(1)" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center font-bold text-gray-600 disabled:opacity-30">▶</button>
+          <button onclick="openMcheynePickerModal()" title="일차 선택 / 날짜별 출석 보기" class="w-10 h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center text-base font-bold">
+            📅
+          </button>
+        </div>
       </div>
 
-      <!-- 맥체인 체크 카드 -->
+      <!-- 맥체인 본문 체크 카드 -->
       <div class="card p-5">
         <div class="flex justify-between items-center mb-3">
-          <span class="text-xs font-semibold text-gray-500">맥체인 본문 (1개만 읽어도 오늘 출석 인정)</span>
-          <button onclick="checkAllMcheyneToday()" class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">전체 완료</button>
+          <span class="text-xs font-semibold text-gray-500">오늘 읽을 본문 (4곳)</span>
+          <button onclick="checkAllMcheyneDay()" class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">전체 완료</button>
         </div>
         <div id="mcheyne-list" class="space-y-2.5"></div>
       </div>
@@ -153,14 +157,48 @@
       <!-- 맥체인 전체 진행률 -->
       <div class="card p-5">
         <div class="flex justify-between text-xs font-semibold mb-2">
-          <span class="text-gray-600">맥체인 연간 진도율</span>
-          <span class="text-blue-600" id="mcheyne-progress-text">0% (0/365일)</span>
+          <span class="text-gray-600">맥체인 누적 진도율</span>
+          <span class="text-blue-600" id="mcheyne-progress-text">0% (0/365일차)</span>
         </div>
         <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
           <div id="mcheyne-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- 2-1. 출석 달력 및 일차 선택 모달 -->
+  <div id="calendar-modal" class="fixed inset-0 bg-black/40 z-40 hidden flex items-center justify-center px-4">
+    <div class="card w-full max-w-sm p-5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold">📅 나의 성경읽기 출석 달력</h3>
+        <button onclick="closeCalendarModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <!-- 월 이동 -->
+      <div class="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-xl mb-3">
+        <button onclick="changeCalendarMonth(-1)" class="px-2 py-1 font-bold text-gray-600">◀</button>
+        <span id="cal-month-label" class="text-sm font-bold text-gray-800">2026년 12월</span>
+        <button onclick="changeCalendarMonth(1)" class="px-2 py-1 font-bold text-gray-600">▶</button>
+      </div>
+
+      <!-- 요일 헤더 -->
+      <div class="grid grid-cols-7 text-center text-[11px] font-bold text-gray-400 mb-1.5">
+        <div class="text-red-400">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-400">토</div>
+      </div>
+      <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs mb-4"></div>
+
+      <!-- 맥체인 일차 바로가기 (1일차~365일차) -->
+      <div id="mcheyne-day-jump-box" class="pt-3 border-t border-gray-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-gray-700">🔖 맥체인 일차 바로 이동 (1~365일차)</span>
+        </div>
+        <div class="flex gap-2">
+          <input type="number" id="jump-day-input" min="1" max="365" placeholder="예: 1" class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
+          <button onclick="jumpToMcheyneDay()" class="px-4 py-2 rounded-xl btn-primary text-xs font-bold">이동</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- 3. 관리자 비밀번호 모달 -->
@@ -222,7 +260,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-    // 1. Firebase 설정
     const firebaseConfig = {
       apiKey: "AIzaSyDyBlD6i7g5bCHtBydGUz30gi11oSqvc6g",
       authDomain: "bible-read-a339b.firebaseapp.com",
@@ -236,8 +273,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // 2. 기본 상수 및 명단 설정
-    const ADMIN_PASSWORD = "1205"; // 변경된 관리자 비밀번호
+    const ADMIN_PASSWORD = "1205";
     const BROTHERS = ["신창현", "김호진", "강대규", "강민구", "고병인", "김시우", "김진범", "이신섭", "양인수", "이영현", "임세빈", "정형기", "홍정의", "김도건"];
     const SISTERS = ["김다혜", "이주화", "김은혜", "김혜련", "김유나", "심규리", "우정연", "유승비", "임민해", "라유리", "한가은"];
     const ALL_MEMBERS = [...BROTHERS, ...SISTERS];
@@ -255,11 +291,11 @@
       ["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]
     ];
 
-    // 맥체인 4트랙 순환 생성기
+    // 맥체인 4트랙 (1일차 시작: 창세기 1장, 에스라 1장, 마태복음 1장, 사도행전 1장)
     const TRACK_1 = expandBooks([["창세기",50],["에스라",10],["마태복음",28],["사도행전",28],["창세기",50],["에스라",10],["마태복음",28],["사도행전",28]]);
-    const TRACK_2 = expandBooks([["출애굽기",40],["느헤미야",13],["마가복음",16],["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],["베드로전서",5],["베드로후서",3],["요한일서",5],["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]]);
-    const TRACK_3 = expandBooks([["레위기",27],["민수기",36],["신명기",34],["여호수아",24],["사사기",21],["룻기",4],["사무엘상",31],["사무엘하",24],["열왕기상",22],["열왕기하",25],["역대상",29],["역대하",36],["에스더",10]]);
-    const TRACK_4 = expandBooks([["욥기",42],["시편",150],["잠언",31],["전도서",12],["아가",8],["이사야",66],["예레미야",52],["예레미야애가",5],["에스겔",48],["다니엘",12],["호세아",14],["요엘",3],["아모스",9],["오바댜",1],["요나",4],["미가",7],["나훔",3],["하박국",3],["스바냐",3],["학개",2],["스가랴",14],["말라기",4]]);
+    const TRACK_2 = expandBooks([["에스라",10],["느헤미야",13],["에스더",10],["욥기",42],["시편",150],["잠언",31],["전도서",12],["아가",8],["이사야",66],["예레미야",52]]);
+    const TRACK_3 = expandBooks([["마태복음",28],["마가복음",16],["누가복음",24],["요한복음",21],["사도행전",28],["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],["베드로전서",5],["베드로후서",3],["요한일서",5],["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]]);
+    const TRACK_4 = expandBooks([["사도행전",28],["출애굽기",40],["레위기",27],["민수기",36],["신명기",34],["여호수아",24],["사사기",21],["룻기",4],["사무엘상",31],["사무엘하",24],["열왕기상",22],["열왕기하",25],["역대상",29],["역대하",36]]);
 
     function expandBooks(list) {
       const arr = [];
@@ -269,24 +305,17 @@
       return arr;
     }
 
-    function getMcheyneReadings(dateStr) {
-      const d = new Date(dateStr + "T00:00:00");
-      const start = new Date(d.getFullYear(), 0, 0);
-      const diff = d - start;
-      const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const idx = (dayOfYear - 1) % 365;
-      return {
-        dayOfYear,
-        readings: [
-          TRACK_1[idx % TRACK_1.length],
-          TRACK_2[idx % TRACK_2.length],
-          TRACK_3[idx % TRACK_3.length],
-          TRACK_4[idx % TRACK_4.length]
-        ]
-      };
+    function getMcheyneByDayNumber(dayNum) {
+      const idx = Math.max(0, Math.min(364, dayNum - 1));
+      return [
+        TRACK_1[idx % TRACK_1.length],
+        TRACK_2[idx % TRACK_2.length],
+        TRACK_3[idx % TRACK_3.length],
+        TRACK_4[idx % TRACK_4.length]
+      ];
     }
 
-    // 3. 새벽 04시 기준 날짜 계산 함수
+    // 새벽 04시 기준 날짜 계산 함수
     function getServiceDate(offsetDays = 0) {
       const now = new Date();
       const adjusted = new Date(now.getTime() - 4 * 60 * 60 * 1000);
@@ -297,13 +326,16 @@
       return `${y}-${m}-${d}`;
     }
 
-    // 앱 상태 변수 (기본 메인은 'whole')
+    // 앱 상태 변수
     let currentUser = localStorage.getItem("bible_user") || "";
     let currentMode = "whole";
-    let mcheyneOffset = 0;
+    let currentMcheyneDay = 1; // 기본 1일차
     let isFirstLoad = true;
-    // dailyLogs: { "2026-12-07": 3 } 형태로 해당 날짜에 읽은 총 장수 기록
-    let userData = { mcheyne: {}, whole: {}, round: 1, lastBook: 0, dailyLogs: {} };
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0 ~ 11
+    let selectedLogDate = getServiceDate(0);
+
+    let userData = { mcheyneDays: {}, whole: {}, round: 1, lastBook: 0, lastMcheyneDay: 1, dailyLogs: {} };
     let allUsersData = {};
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -372,22 +404,24 @@
         : "text-xs font-bold px-2 py-0.5 rounded-md bg-pink-50 text-pink-600";
 
       const todayStr = getServiceDate(0);
+      selectedLogDate = todayStr;
       document.getElementById("service-date-label").textContent = `기준일: ${todayStr} (새벽 4시 전환)`;
 
       const userRef = ref(db, `users/${name}`);
       onValue(userRef, (snapshot) => {
         const val = snapshot.val() || {};
         userData = {
-          mcheyne: val.mcheyne || {},
+          mcheyneDays: val.mcheyneDays || {},
           whole: val.whole || {},
           round: val.round || 1,
           lastBook: val.lastBook !== undefined ? val.lastBook : 0,
+          lastMcheyneDay: val.lastMcheyneDay || 1,
           dailyLogs: val.dailyLogs || {}
         };
 
-        // 최초 접속 시 본인이 마지막으로 읽던 성경 권으로 자동 이동
         if (isFirstLoad) {
           document.getElementById("book-select").value = userData.lastBook;
+          currentMcheyneDay = userData.lastMcheyneDay;
           isFirstLoad = false;
         }
 
@@ -419,13 +453,12 @@
       }
     };
 
-    // 일일 읽기 로그 업데이트 (하루에 1개라도 체크하면 읽음으로 인정)
+    // 일일 읽기 로그 업데이트 (하루 1개 이상 체크 시 출석 인정)
     async function recordDailyActivity(dateStr, delta) {
       const currentCount = userData.dailyLogs[dateStr] || 0;
       const nextCount = Math.max(0, currentCount + delta);
       await set(ref(db, `users/${currentUser}/dailyLogs/${dateStr}`), nextCount > 0 ? nextCount : null);
 
-      // 오늘 처음 1장을 체크한 순간 연속 읽기 알림 표시
       if (dateStr === getServiceDate(0) && currentCount === 0 && nextCount > 0) {
         const updatedLogs = { ...userData.dailyLogs, [dateStr]: nextCount };
         const streak = calculateStreak(updatedLogs);
@@ -437,7 +470,6 @@
       }
     }
 
-    // 연속 읽기 계산 로직 (66권 또는 맥체인 중 하루에 1장 이상 읽은 날 기준)
     function calculateStreak(logsMap) {
       let streak = 0;
       let offset = 0;
@@ -492,9 +524,7 @@
       }
     }
 
-    window.onSelectBookChange = () => {
-      renderChapters();
-    };
+    window.onSelectBookChange = () => renderChapters();
 
     window.renderChapters = () => {
       const bookIdx = Number(document.getElementById("book-select").value);
@@ -519,7 +549,6 @@
 
       document.getElementById("book-chap-status").textContent = `${bookCheckedCount} / ${chapCount}장`;
 
-      // 다음 권 이동 버튼 표시 처리
       const nextNav = document.getElementById("next-book-nav");
       if (bookIdx < BIBLE_BOOKS.length - 1) {
         document.getElementById("next-book-name").textContent = BIBLE_BOOKS[bookIdx + 1][0];
@@ -545,7 +574,7 @@
         updates[`users/${currentUser}/lastBook`] = bookIdx;
       }
       await update(ref(db), updates);
-      await recordDailyActivity(getServiceDate(0), newState ? 1 : -1);
+      await recordDailyActivity(selectedLogDate, newState ? 1 : -1);
 
       if (newState) {
         const nextTotal = Object.keys(userData.whole).filter(k => userData.whole[k]).length + 1;
@@ -581,7 +610,7 @@
       }
       await update(ref(db), updates);
       if (changedCount !== 0) {
-        await recordDailyActivity(getServiceDate(0), changedCount);
+        await recordDailyActivity(selectedLogDate, changedCount);
       }
     };
 
@@ -597,23 +626,21 @@
       showToast(`📖 ${nextRound}독이 시작되었습니다! 화이팅!`);
     };
 
-    // 맥체인 날짜 이동 및 렌더링
-    window.changeMcheyneDate = (delta) => {
-      if (mcheyneOffset + delta > 0) return;
-      mcheyneOffset += delta;
+    // 맥체인 일차(1일차~365일차) 기반 렌더링
+    window.changeMcheyneDay = (delta) => {
+      const nextDay = currentMcheyneDay + delta;
+      if (nextDay < 1 || nextDay > 365) return;
+      currentMcheyneDay = nextDay;
       renderMcheyne();
     };
 
     function renderMcheyne() {
-      const targetDate = getServiceDate(mcheyneOffset);
-      const { dayOfYear, readings } = getMcheyneReadings(targetDate);
-      const [, m, d] = targetDate.split("-");
+      const readings = getMcheyneByDayNumber(currentMcheyneDay);
+      document.getElementById("mcheyne-day-title").textContent = `${currentMcheyneDay}일차`;
+      document.getElementById("btn-prev-mday").disabled = (currentMcheyneDay <= 1);
+      document.getElementById("btn-next-mday").disabled = (currentMcheyneDay >= 365);
 
-      document.getElementById("mcheyne-day-tag").textContent = mcheyneOffset === 0 ? "오늘의 말씀" : `${Math.abs(mcheyneOffset)}일 전 말씀`;
-      document.getElementById("mcheyne-date-title").textContent = `${Number(m)}월 ${Number(d)}일 (${dayOfYear}일차)`;
-      document.getElementById("btn-next-date").disabled = (mcheyneOffset >= 0);
-
-      const dayChecks = userData.mcheyne[targetDate] || {};
+      const dayChecks = userData.mcheyneDays[currentMcheyneDay] || {};
       const listEl = document.getElementById("mcheyne-list");
       listEl.innerHTML = "";
 
@@ -621,7 +648,7 @@
         const isChecked = !!dayChecks[idx];
         const row = document.createElement("div");
         row.className = `flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-blue-50/50 border-blue-200' : 'bg-gray-50/70 border-gray-100'}`;
-        row.onclick = () => toggleMcheyneItem(targetDate, idx, !isChecked);
+        row.onclick = () => toggleMcheyneItem(currentMcheyneDay, idx, !isChecked);
         row.innerHTML = `
           <div class="flex items-center gap-3">
             <span class="text-xs font-bold text-gray-400 w-4">${idx + 1}</span>
@@ -634,35 +661,119 @@
         listEl.appendChild(row);
       });
 
-      // 연간 진도율 (1개 이상 체크된 일수 기준)
+      // 누적 완료 일차 계산 (1개 이상 체크된 일차 기준)
       let completedDays = 0;
-      Object.values(userData.mcheyne).forEach(obj => {
+      Object.values(userData.mcheyneDays).forEach(obj => {
         if (obj && (obj[0] || obj[1] || obj[2] || obj[3])) completedDays++;
       });
       const pct = Math.min(100, Math.round((completedDays / 365) * 100));
-      document.getElementById("mcheyne-progress-text").textContent = `${pct}% (${completedDays}/365일)`;
+      document.getElementById("mcheyne-progress-text").textContent = `${pct}% (${completedDays}/365일차)`;
       document.getElementById("mcheyne-progress-bar").style.width = `${pct}%`;
     }
 
-    async function toggleMcheyneItem(dateStr, idx, newState) {
-      const itemRef = ref(db, `users/${currentUser}/mcheyne/${dateStr}/${idx}`);
-      await set(itemRef, newState ? true : null);
-      await recordDailyActivity(dateStr, newState ? 1 : -1);
+    async function toggleMcheyneItem(dayNum, idx, newState) {
+      const updates = {};
+      updates[`users/${currentUser}/mcheyneDays/${dayNum}/${idx}`] = newState ? true : null;
+      if (newState) {
+        updates[`users/${currentUser}/lastMcheyneDay`] = dayNum;
+      }
+      await update(ref(db), updates);
+      await recordDailyActivity(selectedLogDate, newState ? 1 : -1);
     }
 
-    window.checkAllMcheyneToday = async () => {
-      const targetDate = getServiceDate(mcheyneOffset);
-      const prevObj = userData.mcheyne[targetDate] || {};
+    window.checkAllMcheyneDay = async () => {
+      const prevObj = userData.mcheyneDays[currentMcheyneDay] || {};
       const prevCount = [0, 1, 2, 3].filter(i => prevObj[i]).length;
       const added = 4 - prevCount;
 
-      await set(ref(db, `users/${currentUser}/mcheyne/${targetDate}`), { 0: true, 1: true, 2: true, 3: true });
+      const updates = {};
+      updates[`users/${currentUser}/mcheyneDays/${currentMcheyneDay}`] = { 0: true, 1: true, 2: true, 3: true };
+      updates[`users/${currentUser}/lastMcheyneDay`] = currentMcheyneDay;
+      await update(ref(db), updates);
+
       if (added > 0) {
-        await recordDailyActivity(targetDate, added);
+        await recordDailyActivity(selectedLogDate, added);
       }
     };
 
-    // 4. 관리자 기능
+    // 출석 달력 및 일차 이동 모달 기능
+    window.openCalendarModal = () => {
+      const [y, m] = selectedLogDate.split("-").map(Number);
+      calYear = y;
+      calMonth = m - 1;
+      renderCalendar();
+      document.getElementById("calendar-modal").classList.remove("hidden");
+    };
+
+    window.openMcheynePickerModal = () => {
+      openCalendarModal();
+      document.getElementById("jump-day-input").value = currentMcheyneDay;
+    };
+
+    window.closeCalendarModal = () => {
+      document.getElementById("calendar-modal").classList.add("hidden");
+    };
+
+    window.changeCalendarMonth = (delta) => {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    };
+
+    function renderCalendar() {
+      document.getElementById("cal-month-label").textContent = `${calYear}년 ${calMonth + 1}월`;
+      const grid = document.getElementById("cal-days-grid");
+      grid.innerHTML = "";
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = getServiceDate(0);
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let d = 1; d <= lastDate; d++) {
+        const mStr = String(calMonth + 1).padStart(2, '0');
+        const dStr = String(d).padStart(2, '0');
+        const fullDate = `${calYear}-${mStr}-${dStr}`;
+        const hasRead = (userData.dailyLogs[fullDate] || 0) > 0;
+        const isSelected = (fullDate === selectedLogDate);
+        const isFuture = (fullDate > todayStr);
+
+        const cell = document.createElement("button");
+        cell.disabled = isFuture;
+        cell.className = `py-2 rounded-lg font-bold transition-all relative ${
+          isFuture ? "text-gray-300 cursor-not-allowed" :
+          isSelected ? "ring-2 ring-blue-600 bg-blue-50 text-blue-700" :
+          hasRead ? "bg-emerald-500 text-white" : "hover:bg-gray-100 text-gray-700"
+        }`;
+        cell.textContent = d;
+        cell.onclick = () => {
+          selectedLogDate = fullDate;
+          document.getElementById("service-date-label").textContent =
+            fullDate === todayStr ? `기준일: ${fullDate} (새벽 4시 전환)` : `소급 체크 중: ${fullDate} 기록으로 저장`;
+          renderCalendar();
+          showToast(`📅 체크 기준일이 <b>${fullDate}</b>로 변경되었습니다.`);
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    window.jumpToMcheyneDay = () => {
+      const val = Number(document.getElementById("jump-day-input").value);
+      if (!val || val < 1 || val > 365) {
+        alert("1에서 365 사이의 일차를 입력해 주세요.");
+        return;
+      }
+      currentMcheyneDay = val;
+      switchMode("mcheyne");
+      renderMcheyne();
+      closeCalendarModal();
+    };
+
+    // 관리자 기능
     window.openAdminModal = () => {
       document.getElementById("admin-pw-input").value = "";
       document.getElementById("admin-modal").classList.remove("hidden");
@@ -718,7 +829,6 @@
 
         names.forEach(name => {
           const u = allUsersData[name] || {};
-          // 해당 날짜에 66권 또는 맥체인 중 1장이라도 체크했으면 완료 인정
           const todayReadCount = (u.dailyLogs && u.dailyLogs[targetDate]) || 0;
           const isDoneToday = todayReadCount > 0;
 
@@ -742,7 +852,7 @@
                 ${name}
                 <span class="text-[11px] font-medium text-gray-400">(${round}독 ${wholePct}%)</span>
               </div>
-              <div class="text-xs text-gray-500 mt-0.5">진도: ${lastBookName} · 오늘 ${todayReadCount}장</div>
+              <div class="text-xs text-gray-500 mt-0.5">진도: ${lastBookName} · 기준일 ${todayReadCount}장</div>
             </div>
             <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${
               isDoneToday ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-500"
@@ -757,7 +867,6 @@
       renderGroup(BROTHERS, "admin-brothers-list");
       renderGroup(SISTERS, "admin-sisters-list");
 
-      // 카톡방 공유 문구 업데이트
       const [, m, d] = targetDate.split("-");
       const msg = `📖 ${Number(m)}월 ${Number(d)}일 성경읽기 현황\n${checkedCount}명 체크하셨습니다! 모두 성경읽기 화이팅!\n${checkedNames.length > 0 ? `(완료: ${checkedNames.join(", ")})` : ""}`.trim();
       document.getElementById("kakao-preview").textContent = msg;
