@@ -858,7 +858,6 @@
       return MCHEYNE_BARUN_365[idx];
     }
 
-    // 1일차~365일차를 월/일(평년 기준)로 변환
     function getMonthDayLabel(dayNum) {
       const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       let rem = dayNum;
@@ -871,7 +870,6 @@
       return "12월 31일";
     }
 
-    // "창 1" -> ["0_1"] 변환
     function parseMcheyneItemToWholeKeys(str) {
       const match = str.trim().match(/^([가-힣]+)\s*(\d+)$/);
       if (!match) return [];
@@ -881,7 +879,6 @@
       return [`${bIdx}_${chap}`];
     }
 
-    // "창 1" -> "창세기 1장" 변환
     function formatMcheyneDisplayLabel(str) {
       const match = str.trim().match(/^([가-힣]+)\s*(\d+)$/);
       if (!match) return str;
@@ -890,7 +887,6 @@
       return `${BIBLE_BOOKS[bIdx][0]} ${match[2]}장`;
     }
 
-    // 성경 권 인덱스별 분류 태그
     function getSectionBadgeLabel(str) {
       const match = str.trim().match(/^([가-힣]+)/);
       if (!match) return "말씀";
@@ -904,7 +900,6 @@
       return "서신·계시";
     }
 
-    // 여러 날에 걸쳐 등장하는 분할 장(예: 시 119, 대하 6, 눅 1 등)의 전체 등장 일차 목록 캐싱
     const WHOLE_KEY_OCCURRENCES = {};
     MCHEYNE_BARUN_365.forEach((readings, dIdx) => {
       const dayNum = dIdx + 1;
@@ -1513,7 +1508,6 @@
       const updates = {};
       updates[`users/${currentUser}/mcheyneDays/${dayNum}/${idx}`] = newState ? true : null;
 
-      // 시뮬레이션 상태 구성 (분할 장은 모든 일차 완료 시 66권 연동)
       const simulatedMcheyneDays = {
         ...userData.mcheyneDays,
         [dayNum]: { ...(userData.mcheyneDays[dayNum] || {}), [idx]: newState }
@@ -1969,32 +1963,142 @@
       document.getElementById("kakao-preview").textContent = msg;
     };
 
+    // 날짜 문자열 유틸 (YYYY-MM-DD 로컬 기준 하루씩 증감)
+    function parseYMD(ymd) {
+      const [y, m, d] = ymd.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // 엑셀(CSV) 분석용 전체 원자료 다운로드 (전체 누적 + 연도·월별 + 일자별 전체 시계열)
     window.downloadExcelCSV = () => {
       const targetDate = document.getElementById("admin-target-date").value || getServiceDate(0);
-      const rows = [
-        ["이름", "구분", "조회기준일", "읽기여부", "기준일_읽은장수", "총_누적장수(66권)", "진행률(%)", "총_회독수"]
+
+      // 1. 전체 사용자의 유효한 기록 날짜 수집해 최소 시작일 탐색
+      let minDateStr = targetDate;
+      ALL_MEMBERS.forEach(name => {
+        const logs = (allUsersData[name] && allUsersData[name].dailyLogs) || {};
+        Object.entries(logs).forEach(([dStr, count]) => {
+          if (count > 0 && /^\d{4}-\d{2}-\d{2}$/.test(dStr) && dStr < minDateStr) {
+            minDateStr = dStr;
+          }
+        });
+      });
+
+      // 2. 최초 기록일 ~ 조회 기준일까지 모든 연속 날짜 배열 및 연도-월 목록 생성
+      const allDates = [];
+      const monthSet = new Set();
+      let cursor = parseYMD(minDateStr);
+      const endObj = parseYMD(targetDate);
+
+      while (cursor <= endObj) {
+        const dStr = formatYMD(cursor);
+        allDates.push(dStr);
+        monthSet.add(dStr.slice(0, 7)); // "YYYY-MM"
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      const allMonths = Array.from(monthSet).sort();
+
+      // 3. 헤더 구성: 기본정보 -> 전체누적(총 읽은 일수, 최대 연속, 현재 연속, 66권 누적) -> 연도-월별 읽은 일수 -> 일자별 읽은 장수
+      const headers = [
+        "이름",
+        "구분",
+        "조회기준일",
+        "기준일_읽기여부",
+        "기준일_읽은장수",
+        "총_읽은일수",
+        "최대_연속일수",
+        "현재_연속일수",
+        "누적_읽은장수(66권)",
+        "진행률(%)",
+        "총_회독수",
+        ...allMonths.map(ym => `${ym}_읽은일수`),
+        ...allDates
       ];
+
+      const rows = [headers];
 
       const pushRows = (names, label) => {
         names.forEach(name => {
           const u = allUsersData[name] || {};
-          const todayReadCount = (u.dailyLogs && u.dailyLogs[targetDate]) || 0;
-          const isDone = todayReadCount > 0 ? "O (완료)" : "X (미체크)";
+          const logs = u.dailyLogs || {};
+
+          const todayReadCount = logs[targetDate] || 0;
+          const isDone = todayReadCount > 0 ? "O" : "X";
+
+          // 유효 출석 날짜 오름차순 정렬 (총 읽은 일수 / 최대 연속 일수 / 현재 연속 일수 산출)
+          const validDates = Object.keys(logs)
+            .filter(d => logs[d] > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d))
+            .sort();
+
+          const totalReadDays = validDates.length;
+
+          // 역대 최대 연속 일수 (Max Streak)
+          let maxStreak = 0;
+          let runningStreak = 0;
+          let prevTime = null;
+          const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+          validDates.forEach(dStr => {
+            const curTime = parseYMD(dStr).getTime();
+            if (prevTime !== null && Math.round((curTime - prevTime) / ONE_DAY_MS) === 1) {
+              runningStreak++;
+            } else {
+              runningStreak = 1;
+            }
+            if (runningStreak > maxStreak) maxStreak = runningStreak;
+            prevTime = curTime;
+          });
+
+          // 조회 기준일 기준 현재 연속 일수
+          let currentStreak = 0;
+          let checkObj = parseYMD(targetDate);
+          if (!(logs[formatYMD(checkObj)] > 0)) {
+            checkObj.setDate(checkObj.getDate() - 1);
+          }
+          while (logs[formatYMD(checkObj)] > 0) {
+            currentStreak++;
+            checkObj.setDate(checkObj.getDate() - 1);
+          }
+
+          // 연도-월별 읽은 일수 집계
+          const monthCounts = {};
+          allMonths.forEach(ym => { monthCounts[ym] = 0; });
+          validDates.forEach(dStr => {
+            const ym = dStr.slice(0, 7);
+            if (monthCounts[ym] !== undefined) {
+              monthCounts[ym]++;
+            }
+          });
+
+          // 66권 누적 장수 및 회독수
           const wholeCount = u.whole ? Object.keys(u.whole).filter(k => u.whole[k]).length : 0;
           const wholePct = ((wholeCount / 1189) * 100).toFixed(1);
           const round = u.round || 1;
           const completedRounds = wholeCount >= 1189 ? round : (round - 1);
 
-          rows.push([
+          const row = [
             name,
             label,
             targetDate,
             isDone,
             todayReadCount,
+            totalReadDays,
+            maxStreak,
+            currentStreak,
             wholeCount,
             `${wholePct}%`,
-            `${completedRounds}완독 (${round}독째)`
-          ]);
+            `${completedRounds}완독 (${round}독째)`,
+            ...allMonths.map(ym => monthCounts[ym]),
+            ...allDates.map(dStr => logs[dStr] || 0)
+          ];
+          rows.push(row);
         });
       };
 
@@ -2006,12 +2110,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `성경읽기현황_${targetDate}.csv`;
+      a.download = `성경읽기전체분석_${minDateStr}_${targetDate}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`📥 성경읽기현황_${targetDate}.csv 파일이 다운로드되었습니다!`);
+      showToast(`📥 성경읽기전체분석_${minDateStr}_${targetDate}.csv 파일이 다운로드되었습니다!`);
     };
 
     window.copyKakaoMessage = async () => {
