@@ -11,8 +11,6 @@
     :root {
       --sky-blue: #22B1E6;
       --deep-navy: #004C8C;
-      --pure-white: #FFFFFF;
-      --soft-bg: #F3F8FC;
     }
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -20,9 +18,7 @@
       color: #162436;
       -webkit-tap-highlight-color: transparent;
     }
-    .font-serif-kr {
-      font-family: 'Noto Serif KR', serif;
-    }
+    .font-serif-kr { font-family: 'Noto Serif KR', serif; }
     .card {
       background: #FFFFFF;
       border-radius: 26px;
@@ -34,30 +30,18 @@
       color: #FFFFFF;
       transition: all 0.18s ease;
     }
-    .btn-navy:hover {
-      background-color: #003B6E;
-    }
-    .btn-navy:active {
-      transform: scale(0.98);
-    }
-    .check-box {
-      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .check-box.checked {
-      background-color: #004C8C;
-      border-color: #004C8C;
-      color: #FFFFFF;
-    }
+    .btn-navy:hover { background-color: #003B6E; }
+    .btn-navy:active { transform: scale(0.98); }
+    .check-box { transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
+    .check-box.checked { background-color: #004C8C; border-color: #004C8C; color: #FFFFFF; }
     @keyframes popIn {
       0% { transform: translate(-50%, 20px) scale(0.92); opacity: 0; }
       100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
     }
-    .toast-anim {
-      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .toast-anim { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen pb-24">
 
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
@@ -67,10 +51,8 @@
   <!-- 1. 로그인(이름 입력) 화면 -->
   <div id="login-view" class="max-w-md mx-auto px-5 pt-12">
     <div class="card p-8 relative overflow-hidden">
-      <!-- 상단 은은한 하늘빛 포인트 라인 -->
       <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#22B1E6] via-[#7BD3F4] to-[#004C8C]"></div>
 
-      <!-- 비둘기 엠블럼 -->
       <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#EAF7FD] to-white border border-[#22B1E6]/30 flex items-center justify-center mb-5 shadow-sm">
         <svg class="w-9 h-9 text-[#004C8C]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M52 18C45 19 40 23 37 27C34 20 27 14 17 13C20 19 21 24 20 28C15 27 11 29 9 32C14 33 18 35 21 38C18 42 15 46 11 49C19 49 26 46 31 41C36 44 43 44 49 41C45 38 43 34 43 30C47 28 51 24 52 18Z" fill="#22B1E6" fill-opacity="0.22"/>
@@ -100,7 +82,7 @@
       </div>
 
       <div class="mt-8 pt-5 border-t border-gray-100 flex justify-between items-center text-xs text-gray-400">
-        <span>형제 14명 · 자매 11명</span>
+        <span id="login-member-count">공동체 명단 로딩중...</span>
         <button onclick="openAdminModal()" class="text-[#004C8C] hover:text-[#22B1E6] font-semibold transition-colors">관리자 현황판</button>
       </div>
     </div>
@@ -131,6 +113,30 @@
         <button onclick="handleLogout()" class="text-xs bg-white/70 px-2.5 py-2 rounded-full font-medium text-gray-500 hover:text-gray-800">변경</button>
       </div>
     </header>
+
+    <!-- 한 줄 은혜 나눔 & 먼저 읽은 지체 확인 카드 (체크 잠금 해제 게이트) -->
+    <section class="card p-4 mb-4 border-[#22B1E6]/30 bg-gradient-to-br from-white to-[#F2FAFE]">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-bold text-[#004C8C]">💬 한 줄 말씀 나눔</span>
+          <span id="gate-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">확인 필요</span>
+        </div>
+        <button onclick="openGraceModal()" class="text-[11px] font-bold text-[#22B1E6] hover:underline">전체보기 / 글쓰기</button>
+      </div>
+
+      <!-- 최신 나눔 미리보기 및 확인 버튼 -->
+      <div id="latest-grace-box" class="bg-white rounded-2xl p-3 border border-[#22B1E6]/20 mb-2.5">
+        <p class="text-xs text-gray-400">나눔 글을 불러오는 중...</p>
+      </div>
+
+      <!-- 안내 및 확인 버튼 -->
+      <div id="gate-action-row" class="flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-500 leading-tight" id="gate-guide-text">먼저 읽은 지체의 나눔을 확인해야 체크할 수 있어요.</span>
+        <button id="btn-confirm-grace" onclick="confirmOthersGrace()" class="px-3.5 py-2 rounded-full btn-navy text-xs font-bold whitespace-nowrap shadow-xs">
+          🕊️ 나눔 확인완료
+        </button>
+      </div>
+    </section>
 
     <!-- 모드 전환 탭 (66권 통독 메인 / 맥체인 보조) -->
     <div class="bg-white/80 backdrop-blur-sm p-1.5 rounded-full flex mb-4 border border-[#22B1E6]/20 shadow-sm">
@@ -185,7 +191,7 @@
       </div>
     </section>
 
-    <!-- 모드 B (보조): 맥체인 성경읽기 (1일차 ~ 365일차 중심 + 우측 달력/일차 선택) -->
+    <!-- 모드 B (보조): 맥체인 성경읽기 (다 읽으면 다음날 자동 다음 일차로 이동) -->
     <section id="section-mcheyne" class="space-y-4 hidden">
       <div class="card p-4 flex items-center justify-between">
         <button id="btn-prev-mday" onclick="changeMcheyneDay(-1)" class="w-10 h-10 rounded-full bg-[#F3F8FC] hover:bg-[#EAF5FC] flex items-center justify-center font-bold text-[#004C8C] disabled:opacity-30 transition-colors">◀</button>
@@ -203,7 +209,7 @@
 
       <div class="card p-5">
         <div class="flex justify-between items-center mb-3.5">
-          <span class="text-xs font-semibold text-gray-500">오늘의 맥체인 본문 (4곳)</span>
+          <span class="text-xs font-semibold text-gray-500">4곳 모두 완료 시 다음 날 다음 일차로 자동 이동</span>
           <button onclick="checkAllMcheyneDay()" class="text-xs font-bold text-[#004C8C] bg-[#EAF7FD] hover:bg-[#D5EFFB] px-3 py-1.5 rounded-full transition-colors">전체 완료</button>
         </div>
         <div id="mcheyne-list" class="space-y-2.5"></div>
@@ -221,7 +227,33 @@
     </section>
   </div>
 
-  <!-- 2-1. 출석 달력 및 일차 선택 모달 -->
+  <!-- 2-1. 한 줄 은혜 나눔 전체보기 & 작성 모달 -->
+  <div id="grace-modal" class="fixed inset-0 bg-[#004C8C]/30 backdrop-blur-xs z-40 hidden flex items-center justify-center px-4">
+    <div class="card w-full max-w-md p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif-kr text-base font-bold text-[#004C8C]">💬 공동체 한 줄 말씀 나눔</h3>
+        <button onclick="closeGraceModal()" class="text-gray-400 hover:text-[#004C8C] font-bold text-lg px-2">✕</button>
+      </div>
+
+      <!-- 내 한 줄 나눔 입력 -->
+      <div class="mb-4 pb-4 border-b border-gray-100">
+        <div class="flex gap-2">
+          <input type="text" id="grace-input" maxlength="80" placeholder="오늘 와닿은 말씀이나 짧은 기도를 남겨주세요 (80자)"
+            class="flex-1 px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-[#F9FCFF] text-xs font-medium focus:outline-none focus:border-[#22B1E6]" />
+          <button onclick="postGraceNote()" class="px-4 py-2.5 rounded-2xl btn-navy text-xs font-bold whitespace-nowrap">등록</button>
+        </div>
+      </div>
+
+      <!-- 나눔 리스트 -->
+      <div id="grace-full-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3"></div>
+
+      <button onclick="confirmOthersGrace(); closeGraceModal();" class="w-full py-3 rounded-2xl bg-[#22B1E6] text-white font-bold text-xs shadow-xs">
+        🕊️ 지체들의 나눔 확인하고 체크 잠금 해제하기
+      </button>
+    </div>
+  </div>
+
+  <!-- 2-2. 출석 달력 및 일차 선택 모달 -->
   <div id="calendar-modal" class="fixed inset-0 bg-[#004C8C]/30 backdrop-blur-xs z-40 hidden flex items-center justify-center px-4">
     <div class="card w-full max-w-sm p-6 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3.5">
@@ -272,7 +304,12 @@
         <h2 class="font-serif-kr text-xl font-bold text-[#004C8C]">🕊️ 관리자 전체 현황</h2>
         <p class="text-xs text-gray-500 mt-0.5" id="admin-date-subtitle"></p>
       </div>
-      <button onclick="closeAdminView()" class="px-4 py-2 rounded-full btn-navy text-xs font-bold">돌아가기</button>
+      <div class="flex items-center gap-2">
+        <button onclick="downloadExcelCSV()" class="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">
+          📥 엑셀 다운로드
+        </button>
+        <button onclick="closeAdminView()" class="px-4 py-2 rounded-full btn-navy text-xs font-bold">돌아가기</button>
+      </div>
     </header>
 
     <!-- 카톡 공지 복사 카드 -->
@@ -287,20 +324,33 @@
       </button>
     </div>
 
+    <!-- 인원 관리(추가 / 제외) 카드 -->
+    <div class="card p-5 mb-4">
+      <h3 class="font-bold text-sm text-[#004C8C] mb-3">👥 공동체 인원 추가 / 관리</h3>
+      <div class="flex gap-2">
+        <select id="new-member-group" class="px-3 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-[#004C8C] bg-[#F9FCFF]">
+          <option value="brothers">형제</option>
+          <option value="sisters">자매</option>
+        </select>
+        <input type="text" id="new-member-name" placeholder="추가할 이름 입력" class="flex-1 px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-[#F9FCFF] text-xs font-medium" />
+        <button onclick="addNewMember()" class="px-4 py-2.5 rounded-2xl btn-navy text-xs font-bold whitespace-nowrap">추가</button>
+      </div>
+    </div>
+
     <!-- 전체 명단 현황 표 -->
     <div class="card p-5">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-base text-[#004C8C]">전체 인원 현황 (25명)</h3>
+        <h3 class="font-bold text-base text-[#004C8C]" id="admin-total-member-title">전체 인원 현황</h3>
         <span class="text-xs text-gray-400">기준일 1장 이상 체크 시 완료</span>
       </div>
       
       <div class="mb-5">
-        <div class="text-xs font-bold text-[#004C8C] mb-2">형제 (14명)</div>
+        <div class="text-xs font-bold text-[#004C8C] mb-2" id="admin-brothers-title">형제</div>
         <div id="admin-brothers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
       <div>
-        <div class="text-xs font-bold text-[#22B1E6] mb-2">자매 (11명)</div>
+        <div class="text-xs font-bold text-[#22B1E6] mb-2" id="admin-sisters-title">자매</div>
         <div id="admin-sisters-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
     </div>
@@ -309,7 +359,7 @@
   <!-- Firebase SDK 및 앱 로직 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+    import { getDatabase, ref, set, get, onValue, update, push } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDyBlD6i7g5bCHtBydGUz30gi11oSqvc6g",
@@ -325,9 +375,12 @@
     const db = getDatabase(app);
 
     const ADMIN_PASSWORD = "1205";
-    const BROTHERS = ["신창현", "김호진", "강대규", "강민구", "고병인", "김시우", "김진범", "이신섭", "양인수", "이영현", "임세빈", "정형기", "홍정의", "김도건"];
-    const SISTERS = ["김다혜", "이주화", "김은혜", "김혜련", "김유나", "심규리", "우정연", "유승비", "임민해", "라유리", "한가은"];
-    const ALL_MEMBERS = [...BROTHERS, ...SISTERS];
+    const DEFAULT_BROTHERS = ["신창현", "김호진", "강대규", "강민구", "고병인", "김시우", "김진범", "이신섭", "양인수", "이영현", "임세빈", "정형기", "홍정의", "김도건"];
+    const DEFAULT_SISTERS = ["김다혜", "이주화", "김은혜", "김혜련", "김유나", "심규리", "우정연", "유승비", "임민해", "라유리", "한가은"];
+
+    let BROTHERS = [...DEFAULT_BROTHERS];
+    let SISTERS = [...DEFAULT_SISTERS];
+    let ALL_MEMBERS = [...BROTHERS, ...SISTERS];
 
     // 성경 66권 장수 데이터 (총 1,189장)
     const BIBLE_BOOKS = [
@@ -342,7 +395,6 @@
       ["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]
     ];
 
-    // 맥체인 4트랙 (1일차 시작: 창세기 1장, 에스라 1장, 마태복음 1장, 사도행전 1장)
     const TRACK_1 = expandBooks([["창세기",50],["에스라",10],["마태복음",28],["사도행전",28],["창세기",50],["에스라",10],["마태복음",28],["사도행전",28]]);
     const TRACK_2 = expandBooks([["에스라",10],["느헤미야",13],["에스더",10],["욥기",42],["시편",150],["잠언",31],["전도서",12],["아가",8],["이사야",66],["예레미야",52]]);
     const TRACK_3 = expandBooks([["마태복음",28],["마가복음",16],["누가복음",24],["요한복음",21],["사도행전",28],["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],["빌립보서",4],["골로새서",4],["데살로니가전서",5],["데살로니가후서",3],["디모데전서",6],["디모데후서",4],["디도서",3],["빌레몬서",1],["히브리서",13],["야고보서",5],["베드로전서",5],["베드로후서",3],["요한일서",5],["요한이서",1],["요한삼서",1],["유다서",1],["요한계시록",22]]);
@@ -366,7 +418,6 @@
       ];
     }
 
-    // 새벽 04시 기준 날짜 계산 함수
     function getServiceDate(offsetDays = 0) {
       const now = new Date();
       const adjusted = new Date(now.getTime() - 4 * 60 * 60 * 1000);
@@ -384,18 +435,71 @@
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
     let selectedLogDate = getServiceDate(0);
+    let graceNotesList = [];
 
-    let userData = { mcheyneDays: {}, whole: {}, round: 1, lastBook: 0, lastMcheyneDay: 1, dailyLogs: {} };
+    let userData = {
+      mcheyneDays: {},
+      mcheyneCompletedDates: {}, // { 1: "2026-12-07" } 형태로 몇 일차를 언제 완료했는지 기록
+      whole: {},
+      round: 1,
+      lastBook: 0,
+      lastMcheyneDay: 1,
+      dailyLogs: {},
+      graceConfirmedDates: {} // { "2026-12-07": true } 해당 날짜에 타인 나눔 확인 여부
+    };
     let allUsersData = {};
 
-    window.addEventListener("DOMContentLoaded", () => {
+    // 명단 동기화 (Firebase members 노드)
+    async function initMembersSync() {
+      const membersRef = ref(db, "config/members");
+      const snap = await get(membersRef);
+      if (!snap.exists()) {
+        await set(membersRef, { brothers: DEFAULT_BROTHERS, sisters: DEFAULT_SISTERS });
+      }
+      onValue(membersRef, (snapshot) => {
+        const data = snapshot.val() || { brothers: DEFAULT_BROTHERS, sisters: DEFAULT_SISTERS };
+        BROTHERS = data.brothers || [];
+        SISTERS = data.sisters || [];
+        ALL_MEMBERS = [...BROTHERS, ...SISTERS];
+        refreshMemberDatalist();
+        document.getElementById("login-member-count").textContent = `형제 ${BROTHERS.length}명 · 자매 ${SISTERS.length}명`;
+        if (!document.getElementById("admin-view").classList.contains("hidden")) {
+          renderAdminDashboard();
+        }
+      });
+    }
+
+    function refreshMemberDatalist() {
       const datalist = document.getElementById("member-datalist");
+      datalist.innerHTML = "";
       ALL_MEMBERS.forEach(name => {
         const opt = document.createElement("option");
         opt.value = name;
         datalist.appendChild(opt);
       });
+    }
 
+    // 한 줄 말씀 나눔 실시간 동기화 (최신 60개만 유지하여 용량 최적화)
+    function initGraceNotesSync() {
+      const graceRef = ref(db, "graceNotes");
+      onValue(graceRef, (snapshot) => {
+        const val = snapshot.val() || {};
+        graceNotesList = Object.entries(val)
+          .map(([id, item]) => ({ id, ...item }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        // 60개 초과 시 오래된 항목 자동 정리 (DB 용량 영구 절약)
+        if (graceNotesList.length > 60) {
+          const toDelete = graceNotesList.slice(60);
+          toDelete.forEach(oldItem => set(ref(db, `graceNotes/${oldItem.id}`), null));
+        }
+
+        renderGracePreviewAndGate();
+        renderFullGraceList();
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
       const bookSelect = document.getElementById("book-select");
       BIBLE_BOOKS.forEach(([name, count], idx) => {
         const opt = document.createElement("option");
@@ -403,6 +507,9 @@
         opt.textContent = `${name} (${count}장)`;
         bookSelect.appendChild(opt);
       });
+
+      await initMembersSync();
+      initGraceNotesSync();
 
       if (currentUser && ALL_MEMBERS.includes(currentUser)) {
         enterMainApp(currentUser);
@@ -462,16 +569,24 @@
         const val = snapshot.val() || {};
         userData = {
           mcheyneDays: val.mcheyneDays || {},
+          mcheyneCompletedDates: val.mcheyneCompletedDates || {},
           whole: val.whole || {},
           round: val.round || 1,
           lastBook: val.lastBook !== undefined ? val.lastBook : 0,
           lastMcheyneDay: val.lastMcheyneDay || 1,
-          dailyLogs: val.dailyLogs || {}
+          dailyLogs: val.dailyLogs || {},
+          graceConfirmedDates: val.graceConfirmedDates || {}
         };
 
         if (isFirstLoad) {
           document.getElementById("book-select").value = userData.lastBook;
-          currentMcheyneDay = userData.lastMcheyneDay;
+          // 맥체인 시작 일차 계산: 직전에 완료한 일차가 있고, 그 완료 날짜가 오늘(새벽4시 기준)보다 이전 날이면 자동으로 다음 일차(+1)로 이동!
+          let startDay = userData.lastMcheyneDay || 1;
+          const completedDate = userData.mcheyneCompletedDates[startDay];
+          if (completedDate && completedDate < todayStr && startDay < 365) {
+            startDay = startDay + 1;
+          }
+          currentMcheyneDay = startDay;
           isFirstLoad = false;
         }
 
@@ -479,7 +594,112 @@
         renderChapters();
         renderMcheyne();
         updateStreakAndTodayUI();
+        renderGracePreviewAndGate();
       });
+    }
+
+    // 한 줄 나눔 확인 게이트 로직
+    function isCheckUnlocked() {
+      const todayStr = getServiceDate(0);
+      // 다른 사람이 올린 나눔 글이 있는지 확인
+      const othersNotes = graceNotesList.filter(n => n.author !== currentUser);
+      // 아직 아무도 글을 안 올린 상태(첫 주자)면 즉시 체크 가능
+      if (othersNotes.length === 0) return true;
+      // 다른 사람 글이 있다면 오늘 확인 버튼을 눌렀는지 체크
+      return !!userData.graceConfirmedDates[todayStr];
+    }
+
+    function renderGracePreviewAndGate() {
+      const previewBox = document.getElementById("latest-grace-box");
+      const gateBadge = document.getElementById("gate-status-badge");
+      const gateText = document.getElementById("gate-guide-text");
+      const confirmBtn = document.getElementById("btn-confirm-grace");
+
+      if (graceNotesList.length === 0) {
+        previewBox.innerHTML = `<p class="text-xs text-gray-500">아직 등록된 한 줄 나눔이 없습니다. 첫 은혜를 나누어 보세요! 🕊️</p>`;
+      } else {
+        const latest = graceNotesList[0];
+        previewBox.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-bold text-[#004C8C]">🕊️ ${latest.author}</span>
+            <span class="text-gray-400">${latest.dateStr || ""}</span>
+          </div>
+          <p class="text-xs text-[#162436] font-medium leading-relaxed">${latest.text}</p>
+        `;
+      }
+
+      const unlocked = isCheckUnlocked();
+      if (unlocked) {
+        gateBadge.textContent = "체크 가능";
+        gateBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+        gateText.textContent = "오늘 지체들의 나눔을 확인했습니다. 말씀을 체크해 주세요!";
+        confirmBtn.textContent = "✓ 확인완료";
+        confirmBtn.className = "px-3 py-1.5 rounded-full bg-gray-100 text-gray-500 text-xs font-bold whitespace-nowrap";
+      } else {
+        gateBadge.textContent = "나눔 확인 필요";
+        gateBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+        gateText.textContent = "먼저 읽은 지체의 나눔을 확인해야 체크할 수 있어요.";
+        confirmBtn.textContent = "🕊️ 나눔 확인하기";
+        confirmBtn.className = "px-3.5 py-2 rounded-full btn-navy text-xs font-bold whitespace-nowrap shadow-xs";
+      }
+    }
+
+    window.confirmOthersGrace = async () => {
+      if (!currentUser) return;
+      const todayStr = getServiceDate(0);
+      await set(ref(db, `users/${currentUser}/graceConfirmedDates/${todayStr}`), true);
+      showToast("🕊️ 지체의 나눔을 확인했습니다! 이제 말씀을 체크할 수 있습니다.");
+    };
+
+    window.openGraceModal = () => {
+      document.getElementById("grace-modal").classList.remove("hidden");
+      renderFullGraceList();
+    };
+
+    window.closeGraceModal = () => {
+      document.getElementById("grace-modal").classList.add("hidden");
+    };
+
+    window.postGraceNote = async () => {
+      const input = document.getElementById("grace-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const todayStr = getServiceDate(0);
+      await push(ref(db, "graceNotes"), {
+        author: currentUser,
+        text,
+        dateStr: todayStr,
+        timestamp: Date.now()
+      });
+      input.value = "";
+      showToast("🕊️ 한 줄 말씀 나눔이 등록되었습니다!");
+    };
+
+    function renderFullGraceList() {
+      const container = document.getElementById("grace-full-list");
+      if (!container) return;
+      if (graceNotesList.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-gray-400">등록된 한 줄 나눔이 없습니다.</div>`;
+        return;
+      }
+      container.innerHTML = graceNotesList.map(item => `
+        <div class="p-3 rounded-2xl bg-[#F8FBFE] border border-gray-100">
+          <div class="flex justify-between items-center text-[11px] mb-1">
+            <span class="font-bold text-[#004C8C]">${item.author}</span>
+            <span class="text-gray-400">${item.dateStr || ""}</span>
+          </div>
+          <p class="text-xs text-gray-800 leading-relaxed">${item.text}</p>
+        </div>
+      `).join("");
+    }
+
+    function ensureUnlockedBeforeCheck() {
+      if (!isCheckUnlocked()) {
+        showToast("⚠️ 상단의 <b>[🕊️ 나눔 확인하기]</b>를 먼저 눌러주세요!");
+        openGraceModal();
+        return false;
+      }
+      return true;
     }
 
     // 모드 전환
@@ -619,6 +839,8 @@
     };
 
     async function toggleWholeChapter(bookIdx, key, newState) {
+      if (newState && !ensureUnlockedBeforeCheck()) return;
+
       const updates = {};
       updates[`users/${currentUser}/whole/${key}`] = newState ? true : null;
       if (newState) {
@@ -644,6 +866,8 @@
       for (let c = 1; c <= chapCount; c++) {
         if (!userData.whole[`${bookIdx}_${c}`]) { allChecked = false; break; }
       }
+
+      if (!allChecked && !ensureUnlockedBeforeCheck()) return;
 
       const updates = {};
       for (let c = 1; c <= chapCount; c++) {
@@ -718,24 +942,39 @@
 
       let completedDays = 0;
       Object.values(userData.mcheyneDays).forEach(obj => {
-        if (obj && (obj[0] || obj[1] || obj[2] || obj[3])) completedDays++;
+        if (obj && obj[0] && obj[1] && obj[2] && obj[3]) completedDays++;
       });
       const pct = Math.min(100, Math.round((completedDays / 365) * 100));
-      document.getElementById("mcheyne-progress-text").textContent = `${pct}% (${completedDays}/365일차)`;
+      document.getElementById("mcheyne-progress-text").textContent = `${pct}% (${completedDays}/365일차 완료)`;
       document.getElementById("mcheyne-progress-bar").style.width = `${pct}%`;
     }
 
     async function toggleMcheyneItem(dayNum, idx, newState) {
+      if (newState && !ensureUnlockedBeforeCheck()) return;
+
+      const prevObj = userData.mcheyneDays[dayNum] || {};
+      const nextObj = { ...prevObj, [idx]: newState ? true : null };
+      const isAllFourDone = !!(nextObj[0] && nextObj[1] && nextObj[2] && nextObj[3]);
+
       const updates = {};
       updates[`users/${currentUser}/mcheyneDays/${dayNum}/${idx}`] = newState ? true : null;
       if (newState) {
         updates[`users/${currentUser}/lastMcheyneDay`] = dayNum;
       }
+      // 4곳 모두 완료한 날짜를 기록 -> 다음 날 접속 시 자동으로 다음 일차로 이동
+      updates[`users/${currentUser}/mcheyneCompletedDates/${dayNum}`] = isAllFourDone ? getServiceDate(0) : null;
+
       await update(ref(db), updates);
       await recordDailyActivity(selectedLogDate, newState ? 1 : -1);
+
+      if (isAllFourDone && newState) {
+        showToast(`🕊️ ${dayNum}일차 완료! 내일 접속 시 ${Math.min(365, dayNum + 1)}일차로 자동 이동합니다.`);
+      }
     }
 
     window.checkAllMcheyneDay = async () => {
+      if (!ensureUnlockedBeforeCheck()) return;
+
       const prevObj = userData.mcheyneDays[currentMcheyneDay] || {};
       const prevCount = [0, 1, 2, 3].filter(i => prevObj[i]).length;
       const added = 4 - prevCount;
@@ -743,14 +982,16 @@
       const updates = {};
       updates[`users/${currentUser}/mcheyneDays/${currentMcheyneDay}`] = { 0: true, 1: true, 2: true, 3: true };
       updates[`users/${currentUser}/lastMcheyneDay`] = currentMcheyneDay;
+      updates[`users/${currentUser}/mcheyneCompletedDates/${currentMcheyneDay}`] = getServiceDate(0);
       await update(ref(db), updates);
 
       if (added > 0) {
         await recordDailyActivity(selectedLogDate, added);
       }
+      showToast(`🕊️ ${currentMcheyneDay}일차 완료! 내일 접속 시 ${Math.min(365, currentMcheyneDay + 1)}일차로 자동 이동합니다.`);
     };
 
-    // 출석 달력 및 일차 이동 모달 기능
+    // 출석 달력 및 일차 이동 모달
     window.openCalendarModal = () => {
       const [y, m] = selectedLogDate.split("-").map(Number);
       calYear = y;
@@ -827,7 +1068,7 @@
       closeCalendarModal();
     };
 
-    // 관리자 기능
+    // 관리자 기능 (인원 추가/제외 및 엑셀 다운로드 포함)
     window.openAdminModal = () => {
       document.getElementById("admin-pw-input").value = "";
       document.getElementById("admin-modal").classList.remove("hidden");
@@ -870,13 +1111,40 @@
       }
     };
 
+    window.addNewMember = async () => {
+      const group = document.getElementById("new-member-group").value;
+      const nameInput = document.getElementById("new-member-name");
+      const name = nameInput.value.trim();
+      if (!name) return;
+      if (ALL_MEMBERS.includes(name)) {
+        alert("이미 명단에 존재하는 이름입니다.");
+        return;
+      }
+      const nextBrothers = group === "brothers" ? [...BROTHERS, name] : [...BROTHERS];
+      const nextSisters = group === "sisters" ? [...SISTERS, name] : [...SISTERS];
+      await set(ref(db, "config/members"), { brothers: nextBrothers, sisters: nextSisters });
+      nameInput.value = "";
+      showToast(`🕊️ ${name}님이 명단에 추가되었습니다.`);
+    };
+
+    window.removeMember = async (group, name) => {
+      if (!confirm(`${name}님을 명단에서 제외할까요? (기존 읽기 데이터는 보존됩니다)`)) return;
+      const nextBrothers = group === "brothers" ? BROTHERS.filter(n => n !== name) : [...BROTHERS];
+      const nextSisters = group === "sisters" ? SISTERS.filter(n => n !== name) : [...SISTERS];
+      await set(ref(db, "config/members"), { brothers: nextBrothers, sisters: nextSisters });
+      showToast(`${name}님이 명단에서 제외되었습니다.`);
+    };
+
     window.renderAdminDashboard = () => {
       const targetDate = document.getElementById("admin-target-date").value || getServiceDate(0);
       document.getElementById("admin-date-subtitle").textContent = `조회 기준일: ${targetDate} (새벽 4시 기준)`;
+      document.getElementById("admin-total-member-title").textContent = `전체 인원 현황 (${ALL_MEMBERS.length}명)`;
+      document.getElementById("admin-brothers-title").textContent = `형제 (${BROTHERS.length}명)`;
+      document.getElementById("admin-sisters-title").textContent = `자매 (${SISTERS.length}명)`;
 
       let checkedCount = 0;
 
-      const renderGroup = (names, containerId) => {
+      const renderGroup = (names, groupKey, containerId) => {
         const container = document.getElementById(containerId);
         container.innerHTML = "";
 
@@ -885,9 +1153,7 @@
           const todayReadCount = (u.dailyLogs && u.dailyLogs[targetDate]) || 0;
           const isDoneToday = todayReadCount > 0;
 
-          if (isDoneToday) {
-            checkedCount++;
-          }
+          if (isDoneToday) checkedCount++;
 
           const wholeCount = u.whole ? Object.keys(u.whole).filter(k => u.whole[k]).length : 0;
           const wholePct = ((wholeCount / 1189) * 100).toFixed(1);
@@ -906,23 +1172,73 @@
               </div>
               <div class="text-xs text-gray-500 mt-0.5">진도: ${lastBookName} · 기준일 ${todayReadCount}장</div>
             </div>
-            <span class="text-xs font-bold px-3 py-1 rounded-full ${
-              isDoneToday ? "bg-[#004C8C] text-white" : "bg-gray-200/80 text-gray-500"
-            }">
-              ${isDoneToday ? "완료" : "미체크"}
-            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold px-3 py-1 rounded-full ${
+                isDoneToday ? "bg-[#004C8C] text-white" : "bg-gray-200/80 text-gray-500"
+              }">
+                ${isDoneToday ? "완료" : "미체크"}
+              </span>
+              <button onclick="removeMember('${groupKey}', '${name}')" title="명단에서 제외" class="text-[11px] text-gray-400 hover:text-red-500 px-1.5 py-1">✕</button>
+            </div>
           `;
           container.appendChild(card);
         });
       };
 
-      renderGroup(BROTHERS, "admin-brothers-list");
-      renderGroup(SISTERS, "admin-sisters-list");
+      renderGroup(BROTHERS, "brothers", "admin-brothers-list");
+      renderGroup(SISTERS, "sisters", "admin-sisters-list");
 
-      // 카톡방 공유 문구 업데이트 (이름 제외, 인원수만 표시)
       const [, m, d] = targetDate.split("-");
       const msg = `🕊️ ${Number(m)}월 ${Number(d)}일 성경읽기 현황\n${checkedCount}명 체크하셨습니다! 모두 성경읽기 화이팅!`;
       document.getElementById("kakao-preview").textContent = msg;
+    };
+
+    // 엑셀(CSV) 일괄 다운로드 기능
+    window.downloadExcelCSV = () => {
+      const targetDate = document.getElementById("admin-target-date").value || getServiceDate(0);
+      const rows = [
+        ["이름", "구분", "조회기준일", "읽기여부", "기준일_읽은장수", "총_누적장수(66권)", "진행률(%)", "총_회독수"]
+      ];
+
+      const pushRows = (names, label) => {
+        names.forEach(name => {
+          const u = allUsersData[name] || {};
+          const todayReadCount = (u.dailyLogs && u.dailyLogs[targetDate]) || 0;
+          const isDone = todayReadCount > 0 ? "O (완료)" : "X (미체크)";
+          const wholeCount = u.whole ? Object.keys(u.whole).filter(k => u.whole[k]).length : 0;
+          const wholePct = ((wholeCount / 1189) * 100).toFixed(1);
+          const round = u.round || 1;
+          // 완전 완독한 회독 수 계산 (현재 1독 진행 중이면 0완독, 2독 진행 중이면 1완독)
+          const completedRounds = wholeCount >= 1189 ? round : (round - 1);
+
+          rows.push([
+            name,
+            label,
+            targetDate,
+            isDone,
+            todayReadCount,
+            wholeCount,
+            `${wholePct}%`,
+            `${completedRounds}완독 (${round}독째)`
+          ]);
+        });
+      };
+
+      pushRows(BROTHERS, "형제");
+      pushRows(SISTERS, "자매");
+
+      // 한글 깨짐 방지용 UTF-8 BOM 추가
+      const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${v}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `성경읽기현황_${targetDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`📥 성경읽기현황_${targetDate}.csv 파일이 다운로드되었습니다!`);
     };
 
     window.copyKakaoMessage = async () => {
