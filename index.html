@@ -208,9 +208,16 @@
       </div>
 
       <div class="card p-5">
-        <div class="flex justify-between items-center mb-3.5">
-          <span class="text-xs font-semibold text-gray-500">4곳 모두 완료 시 다음 날 다음 일차로 자동 이동</span>
-          <button onclick="checkAllMcheyneDay()" class="text-xs font-bold text-[#004C8C] bg-[#EAF7FD] hover:bg-[#D5EFFB] px-3 py-1.5 rounded-full transition-colors">전체 완료</button>
+        <div class="flex justify-between items-center gap-2 mb-3.5">
+          <span class="text-[11px] font-semibold text-gray-500 leading-tight">4곳 완료 시 다음 날 다음 일차 이동</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openMcheyneBatchModal()" class="text-xs font-bold text-[#22B1E6] bg-[#22B1E6]/10 hover:bg-[#22B1E6]/20 px-3 py-1.5 rounded-full transition-colors">
+              일괄 체크
+            </button>
+            <button onclick="checkAllMcheyneDay()" class="text-xs font-bold text-[#004C8C] bg-[#EAF7FD] hover:bg-[#D5EFFB] px-3 py-1.5 rounded-full transition-colors">
+              오늘 완료
+            </button>
+          </div>
         </div>
         <div id="mcheyne-list" class="space-y-2.5"></div>
       </div>
@@ -282,6 +289,42 @@
           <input type="number" id="jump-day-input" min="1" max="365" placeholder="예: 1" class="flex-1 px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-[#F9FCFF] text-sm font-bold focus:outline-none focus:border-[#22B1E6]" />
           <button onclick="jumpToMcheyneDay()" class="px-5 py-2.5 rounded-2xl btn-navy text-xs font-bold">이동</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-3. 맥체인 일괄 체크 모달 (기간 범위 선택) -->
+  <div id="mcheyne-batch-modal" class="fixed inset-0 bg-[#004C8C]/30 backdrop-blur-xs z-40 hidden flex items-center justify-center px-5">
+    <div class="card w-full max-w-xs p-6">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="font-serif-kr text-base font-bold text-[#004C8C]">🕊️ 맥체인 기간 일괄 체크</h3>
+        <button onclick="closeMcheyneBatchModal()" class="text-gray-400 hover:text-[#004C8C] font-bold text-lg px-1">✕</button>
+      </div>
+      <p class="text-xs text-gray-500 mb-4 leading-relaxed">
+        밀린 일차 범위를 입력하면 각 일차의 4곳이 한 번에 완료 처리됩니다. (최대 30일치)
+      </p>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-3">
+        <div>
+          <label class="block text-[11px] font-bold text-[#004C8C] mb-1 ml-1">시작 일차</label>
+          <input type="number" id="batch-start-day" min="1" max="365" oninput="updateMcheyneBatchSummary()"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-[#F9FCFF] text-center font-bold text-sm text-[#004C8C] focus:outline-none focus:border-[#22B1E6]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#004C8C] mb-1 ml-1">종료 일차</label>
+          <input type="number" id="batch-end-day" min="1" max="365" oninput="updateMcheyneBatchSummary()"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-[#F9FCFF] text-center font-bold text-sm text-[#004C8C] focus:outline-none focus:border-[#22B1E6]" />
+        </div>
+      </div>
+
+      <div id="batch-summary-box" class="bg-[#EAF7FD]/70 border border-[#22B1E6]/30 rounded-2xl p-3 mb-4 text-center">
+        <p id="batch-summary-text" class="text-xs font-bold text-[#004C8C]">일차를 입력해 주세요.</p>
+        <p id="batch-summary-sub" class="text-[11px] text-gray-500 mt-0.5"></p>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="closeMcheyneBatchModal()" class="flex-1 py-3 rounded-2xl bg-gray-100 font-semibold text-xs text-gray-600">취소</button>
+        <button onclick="executeMcheyneBatchCheck()" class="flex-1 py-3 rounded-2xl btn-navy font-bold text-xs shadow-sm">일괄 완료하기</button>
       </div>
     </div>
   </div>
@@ -1031,6 +1074,110 @@
         await recordDailyActivity(selectedLogDate, added);
       }
       showToast(`🕊️ ${currentMcheyneDay}일차 완료! 내일 접속 시 ${Math.min(365, currentMcheyneDay + 1)}일차로 자동 이동합니다.`);
+    };
+
+    // --- 맥체인 일괄 체크 모달 로직 ---
+    window.openMcheyneBatchModal = () => {
+      if (!ensureUnlockedBeforeCheck()) return;
+
+      // 미완료된 가장 첫 일차를 기본 시작일로 제안
+      let defaultStart = currentMcheyneDay;
+      for (let d = 1; d <= 365; d++) {
+        const obj = userData.mcheyneDays[d] || {};
+        if (!(obj[0] && obj[1] && obj[2] && obj[3])) {
+          defaultStart = Math.min(d, currentMcheyneDay);
+          break;
+        }
+      }
+
+      document.getElementById("batch-start-day").value = defaultStart;
+      document.getElementById("batch-end-day").value = currentMcheyneDay;
+      updateMcheyneBatchSummary();
+      document.getElementById("mcheyne-batch-modal").classList.remove("hidden");
+    };
+
+    window.closeMcheyneBatchModal = () => {
+      document.getElementById("mcheyne-batch-modal").classList.add("hidden");
+    };
+
+    window.updateMcheyneBatchSummary = () => {
+      const start = Number(document.getElementById("batch-start-day").value);
+      const end = Number(document.getElementById("batch-end-day").value);
+      const mainText = document.getElementById("batch-summary-text");
+      const subText = document.getElementById("batch-summary-sub");
+
+      if (!start || !end || start < 1 || end > 365) {
+        mainText.textContent = "1 ~ 365 사이의 일차를 입력해 주세요.";
+        subText.textContent = "";
+        return;
+      }
+      if (start > end) {
+        mainText.textContent = "시작 일차가 종료 일차보다 클 수 없습니다.";
+        subText.textContent = "";
+        return;
+      }
+
+      const daySpan = end - start + 1;
+      if (daySpan > 30) {
+        mainText.textContent = `선택 범위가 ${daySpan}일치입니다. (최대 30일치 제한)`;
+        subText.textContent = "범위를 30일 이내로 줄여 주세요.";
+        return;
+      }
+
+      let newlyCheckedItems = 0;
+      for (let d = start; d <= end; d++) {
+        const prevObj = userData.mcheyneDays[d] || {};
+        const prevCount = [0, 1, 2, 3].filter(i => prevObj[i]).length;
+        newlyCheckedItems += (4 - prevCount);
+      }
+
+      mainText.textContent = `${start}일차 ~ ${end}일차 (총 ${daySpan}일치 일괄 완료)`;
+      subText.textContent = newlyCheckedItems > 0
+        ? `미완료 본문 ${newlyCheckedItems}곳이 추가로 체크됩니다.`
+        : `선택한 구간은 이미 모두 완료되어 있습니다.`;
+    };
+
+    window.executeMcheyneBatchCheck = async () => {
+      if (!ensureUnlockedBeforeCheck()) return;
+
+      const start = Number(document.getElementById("batch-start-day").value);
+      const end = Number(document.getElementById("batch-end-day").value);
+
+      if (!start || !end || start < 1 || end > 365 || start > end) {
+        alert("올바른 시작 일차와 종료 일차를 입력해 주세요. (1~365)");
+        return;
+      }
+
+      const daySpan = end - start + 1;
+      if (daySpan > 30) {
+        alert("실수 방지를 위해 한 번에 최대 30일치까지만 일괄 체크할 수 있습니다.");
+        return;
+      }
+
+      const updates = {};
+      const todayStr = getServiceDate(0);
+      let totalAddedItems = 0;
+
+      for (let d = start; d <= end; d++) {
+        const prevObj = userData.mcheyneDays[d] || {};
+        const prevCount = [0, 1, 2, 3].filter(i => prevObj[i]).length;
+        totalAddedItems += (4 - prevCount);
+
+        updates[`users/${currentUser}/mcheyneDays/${d}`] = { 0: true, 1: true, 2: true, 3: true };
+        updates[`users/${currentUser}/mcheyneCompletedDates/${d}`] = todayStr;
+      }
+
+      updates[`users/${currentUser}/lastMcheyneDay`] = end;
+
+      await update(ref(db), updates);
+      if (totalAddedItems > 0) {
+        await recordDailyActivity(selectedLogDate, totalAddedItems);
+      }
+
+      closeMcheyneBatchModal();
+      currentMcheyneDay = Math.min(365, end + 1);
+      renderMcheyne();
+      showToast(`🕊️ ${start}~${end}일차(${daySpan}일치) 일괄 체크가 완료되었습니다!`);
     };
 
     window.openCalendarModal = () => {
