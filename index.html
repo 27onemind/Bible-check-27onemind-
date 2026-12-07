@@ -3,53 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>합심부 성경읽기 체크</title>
+  <title>함께 읽는 성경통독 · 27 One Mind</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #F4F6F9; color: #191F28; -webkit-tap-highlight-color: transparent; }
-    .card { background: #FFFFFF; border-radius: 20px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04); }
-    .btn-primary { background-color: #3182F6; color: white; transition: all 0.15s ease; }
-    .btn-primary:active { transform: scale(0.98); background-color: #1B64DA; }
-    .check-box { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
-    .check-box.checked { background-color: #3182F6; border-color: #3182F6; color: white; }
+    :root {
+      --sky-blue: #22B1E6;
+      --deep-navy: #004C8C;
+      --pure-white: #FFFFFF;
+      --soft-bg: #F3F8FC;
+    }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #EAF5FC 0%, #F7FAFD 35%, #F4F7FA 100%);
+      color: #162436;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+    .card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      border: 1px solid rgba(34, 177, 230, 0.14);
+      box-shadow: 0 6px 24px rgba(0, 76, 140, 0.05);
+    }
+    .btn-navy {
+      background-color: #004C8C;
+      color: #FFFFFF;
+      transition: all 0.18s ease;
+    }
+    .btn-navy:hover {
+      background-color: #003B6E;
+    }
+    .btn-navy:active {
+      transform: scale(0.98);
+    }
+    .check-box {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .check-box.checked {
+      background-color: #004C8C;
+      border-color: #004C8C;
+      color: #FFFFFF;
+    }
     @keyframes popIn {
-      0% { transform: translate(-50%, 20px) scale(0.9); opacity: 0; }
+      0% { transform: translate(-50%, 20px) scale(0.92); opacity: 0; }
       100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
     }
-    .toast-anim { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .toast-anim {
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-20">
 
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
-    <div id="toast-content" class="bg-gray-900/95 text-white px-5 py-3.5 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 whitespace-nowrap"></div>
+    <div id="toast-content" class="bg-[#004C8C] text-white px-5 py-3.5 rounded-full shadow-xl text-sm font-medium flex items-center gap-2 whitespace-nowrap border border-[#22B1E6]/40"></div>
   </div>
 
   <!-- 1. 로그인(이름 입력) 화면 -->
-  <div id="login-view" class="max-w-md mx-auto px-5 pt-16">
-    <div class="card p-7">
-      <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-5">📖</div>
-      <h1 class="text-2xl font-bold tracking-tight mb-2">함께 하는 성경읽기</h1>
-      <p class="text-sm text-gray-500 mb-6">본인의 이름을 입력하고 오늘의 말씀을 체크해 보세요.<br><span class="text-xs text-blue-600 font-medium">* 하루 기준: 매일 새벽 04:00 ~ 익일 새벽 03:59</span></p>
+  <div id="login-view" class="max-w-md mx-auto px-5 pt-12">
+    <div class="card p-8 relative overflow-hidden">
+      <!-- 상단 은은한 하늘빛 포인트 라인 -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#22B1E6] via-[#7BD3F4] to-[#004C8C]"></div>
+
+      <!-- 비둘기 엠블럼 -->
+      <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#EAF7FD] to-white border border-[#22B1E6]/30 flex items-center justify-center mb-5 shadow-sm">
+        <svg class="w-9 h-9 text-[#004C8C]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M52 18C45 19 40 23 37 27C34 20 27 14 17 13C20 19 21 24 20 28C15 27 11 29 9 32C14 33 18 35 21 38C18 42 15 46 11 49C19 49 26 46 31 41C36 44 43 44 49 41C45 38 43 34 43 30C47 28 51 24 52 18Z" fill="#22B1E6" fill-opacity="0.22"/>
+          <path d="M51 19C44.5 20 39.8 23.5 37 27.5C34.2 20.5 27.5 15 18 14C20.8 19.5 21.5 24.2 20.5 28.2C15.8 27.5 12 29.2 10 32C14.8 33 18.5 34.8 21.2 37.8C18.5 41.5 15.5 45 12 48C19.5 48 26 45 30.8 40.5C35.8 43.2 42.2 43.2 48 40.5C44.5 37.8 42.5 34.2 42.5 30.2C46.2 28.2 49.8 24.5 51 19Z" stroke="#004C8C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M49 20L55 18.5" stroke="#22B1E6" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <p class="text-xs font-bold tracking-wider text-[#22B1E6] uppercase mb-1">27 ONE MIND · BIBLE READING</p>
+      <h1 class="font-serif-kr text-2xl font-bold text-[#004C8C] tracking-tight mb-2">함께 읽는 성경통독</h1>
+      <p class="text-sm text-gray-500 leading-relaxed mb-6">
+        평화의 말씀 안에 하루를 기록합니다.<br>
+        <span class="text-xs text-[#004C8C] font-semibold bg-[#EAF7FD] px-2.5 py-0.5 rounded-full inline-block mt-1.5">매일 새벽 04:00 ~ 익일 새벽 03:59 기준</span>
+      </p>
       
       <div class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1.5">이름 입력</label>
+          <label class="block text-xs font-bold text-[#004C8C] mb-1.5 ml-1">공동체 이름 입력</label>
           <input type="text" id="name-input" placeholder="예: 신창현" list="member-datalist"
-            class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:outline-none focus:border-blue-500 text-base font-medium" />
+            class="w-full px-4 py-3.5 rounded-2xl border border-gray-200 bg-[#F9FCFF] focus:bg-white focus:outline-none focus:border-[#22B1E6] focus:ring-2 focus:ring-[#22B1E6]/20 text-base font-medium transition-all" />
           <datalist id="member-datalist"></datalist>
-          <p id="login-error" class="text-xs text-red-500 mt-1.5 hidden">명단에 등록된 정확한 이름을 입력해 주세요.</p>
+          <p id="login-error" class="text-xs text-red-500 mt-1.5 ml-1 hidden">명단에 등록된 정확한 이름을 입력해 주세요.</p>
         </div>
-        <button onclick="handleLogin()" class="w-full btn-primary py-3.5 rounded-xl font-bold text-base shadow-sm">
-          성경읽기 시작하기
+        <button onclick="handleLogin()" class="w-full btn-navy py-4 rounded-2xl font-bold text-base shadow-md shadow-[#004C8C]/15">
+          말씀 읽기 시작하기
         </button>
       </div>
 
       <div class="mt-8 pt-5 border-t border-gray-100 flex justify-between items-center text-xs text-gray-400">
         <span>형제 14명 · 자매 11명</span>
-        <button onclick="openAdminModal()" class="text-gray-500 hover:text-gray-800 font-medium underline">관리자 현황판</button>
+        <button onclick="openAdminModal()" class="text-[#004C8C] hover:text-[#22B1E6] font-semibold transition-colors">관리자 현황판</button>
       </div>
     </div>
   </div>
@@ -58,70 +110,75 @@
   <div id="main-view" class="max-w-md mx-auto px-4 pt-5 hidden">
     <!-- 상단 헤더 -->
     <header class="flex items-center justify-between mb-4 px-1">
-      <div>
-        <div class="flex items-center gap-2">
-          <span id="user-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600">형제</span>
-          <h2 class="text-lg font-bold"><span id="display-username"></span>님</h2>
-          <span id="streak-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-600">🔥 0일 연속</span>
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-white border border-[#22B1E6]/30 flex items-center justify-center shadow-sm text-lg">
+          🕊️
         </div>
-        <p class="text-xs text-gray-400 mt-0.5" id="service-date-label">기준일 로딩중...</p>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="user-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EAF7FD] text-[#004C8C]">형제</span>
+            <h2 class="text-base font-bold text-[#004C8C]"><span id="display-username"></span>님</h2>
+            <span id="streak-badge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#22B1E6]/15 text-[#004C8C]">🕊️ 0일 연속</span>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-0.5" id="service-date-label">기준일 로딩중...</p>
+        </div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button onclick="openCalendarModal()" title="나의 출석 달력" class="text-xs bg-white border border-gray-200 px-2.5 py-1.5 rounded-lg font-bold text-gray-700 flex items-center gap-1">
-          📅 <span class="hidden sm:inline">출석달력</span>
+        <button onclick="openCalendarModal()" title="나의 출석 달력" class="text-xs bg-white border border-[#22B1E6]/30 px-2.5 py-2 rounded-full font-bold text-[#004C8C] shadow-sm flex items-center gap-1 hover:bg-[#EAF7FD] transition-colors">
+          📅 <span class="hidden sm:inline">달력</span>
         </button>
-        <button onclick="openAdminModal()" class="text-xs bg-white border border-gray-200 px-2.5 py-1.5 rounded-lg font-medium text-gray-600">관리자</button>
-        <button onclick="handleLogout()" class="text-xs bg-gray-200/70 px-2.5 py-1.5 rounded-lg font-medium text-gray-600">변경</button>
+        <button onclick="openAdminModal()" class="text-xs bg-white border border-gray-200 px-3 py-2 rounded-full font-semibold text-gray-600 hover:border-[#22B1E6] transition-colors">관리자</button>
+        <button onclick="handleLogout()" class="text-xs bg-white/70 px-2.5 py-2 rounded-full font-medium text-gray-500 hover:text-gray-800">변경</button>
       </div>
     </header>
 
     <!-- 모드 전환 탭 (66권 통독 메인 / 맥체인 보조) -->
-    <div class="bg-gray-200/80 p-1 rounded-2xl flex mb-4">
-      <button id="tab-whole" onclick="switchMode('whole')" class="flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-gray-900 shadow-sm transition-all">
-        📚 성경 66권 읽기
+    <div class="bg-white/80 backdrop-blur-sm p-1.5 rounded-full flex mb-4 border border-[#22B1E6]/20 shadow-sm">
+      <button id="tab-whole" onclick="switchMode('whole')" class="flex-1 py-2.5 text-sm font-bold rounded-full bg-[#004C8C] text-white shadow-sm transition-all">
+        📖 성경 66권 읽기
       </button>
-      <button id="tab-mcheyne" onclick="switchMode('mcheyne')" class="flex-1 py-2.5 text-sm font-bold rounded-xl text-gray-500 transition-all">
-        🔖 맥체인 읽기표
+      <button id="tab-mcheyne" onclick="switchMode('mcheyne')" class="flex-1 py-2.5 text-sm font-bold rounded-full text-gray-500 hover:text-[#004C8C] transition-all">
+        🕊️ 맥체인 읽기표
       </button>
     </div>
 
     <!-- 모드 A (메인): 66권 순차 통독 -->
     <section id="section-whole" class="space-y-4">
       <div class="card p-5">
-        <div class="flex justify-between items-center mb-1">
+        <div class="flex justify-between items-center mb-1.5">
           <div class="flex items-center gap-1.5">
-            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md" id="whole-round-badge">현재 1독 진행 중</span>
-            <span id="today-done-pill" class="hidden text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">✓ 오늘 읽기 완료</span>
+            <span class="text-xs font-bold text-[#004C8C] bg-[#EAF7FD] px-3 py-1 rounded-full" id="whole-round-badge">현재 1독 진행 중</span>
+            <span id="today-done-pill" class="hidden text-xs font-bold text-white bg-[#22B1E6] px-2.5 py-1 rounded-full">✓ 오늘 완료</span>
           </div>
-          <span class="text-xs font-bold text-gray-700" id="whole-progress-text">0 / 1,189장 (0.0%)</span>
+          <span class="text-xs font-bold text-[#004C8C]" id="whole-progress-text">0 / 1,189장 (0.0%)</span>
         </div>
-        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden mt-2.5">
-          <div id="whole-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="w-full h-3 bg-[#EAF5FC] rounded-full overflow-hidden mt-3">
+          <div id="whole-progress-bar" class="h-full bg-gradient-to-r from-[#22B1E6] to-[#004C8C] rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
 
         <div id="complete-reset-box" class="hidden mt-4 pt-4 border-t border-gray-100 text-center">
-          <p class="text-sm font-bold text-emerald-700 mb-2">🎉 성경 66권 전체 완독을 축하합니다!</p>
-          <button onclick="resetWholeBible()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-sm">
+          <p class="font-serif-kr text-sm font-bold text-[#004C8C] mb-2.5">🕊️ 성경 66권 전체 완독을 축하합니다!</p>
+          <button onclick="resetWholeBible()" class="w-full py-3.5 rounded-2xl btn-navy font-bold text-sm shadow-sm">
             🔄 처음부터 다시 읽기 (다음 회독 시작)
           </button>
         </div>
       </div>
 
       <div class="card p-5">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold text-gray-500">성경 선택 (마지막 읽은 권 자동 이동)</span>
-          <span class="text-xs font-bold text-blue-600" id="book-chap-status">0 / 50장</span>
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-semibold text-gray-500">성경 선택 (이어읽기 자동 이동)</span>
+          <span class="text-xs font-bold text-[#22B1E6]" id="book-chap-status">0 / 50장</span>
         </div>
         <div class="flex gap-2 mb-4">
-          <select id="book-select" onchange="onSelectBookChange()" class="flex-1 px-3.5 py-3 rounded-xl border border-gray-200 font-bold text-sm bg-white focus:outline-none focus:border-blue-500"></select>
-          <button onclick="toggleWholeBook()" class="px-3.5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 whitespace-nowrap">
+          <select id="book-select" onchange="onSelectBookChange()" class="flex-1 px-4 py-3 rounded-2xl border border-gray-200 font-bold text-sm text-[#004C8C] bg-[#F9FCFF] focus:outline-none focus:border-[#22B1E6]"></select>
+          <button onclick="toggleWholeBook()" class="px-4 py-2.5 rounded-2xl bg-[#EAF7FD] hover:bg-[#D5EFFB] text-xs font-bold text-[#004C8C] whitespace-nowrap transition-colors">
             이 권 전체체크
           </button>
         </div>
         <div id="chapter-grid" class="grid grid-cols-5 gap-2"></div>
         
-        <div id="next-book-nav" class="mt-4 pt-3 border-t border-gray-100 flex justify-end hidden">
-          <button onclick="goToNextBook()" class="text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl flex items-center gap-1">
+        <div id="next-book-nav" class="mt-4 pt-3.5 border-t border-gray-100 flex justify-end hidden">
+          <button onclick="goToNextBook()" class="text-xs font-bold text-white bg-[#22B1E6] hover:bg-[#199FD1] px-4 py-2.5 rounded-full flex items-center gap-1 shadow-sm transition-colors">
             다음 권으로 이동 (<span id="next-book-name"></span>) ▶
           </button>
         </div>
@@ -130,86 +187,80 @@
 
     <!-- 모드 B (보조): 맥체인 성경읽기 (1일차 ~ 365일차 중심 + 우측 달력/일차 선택) -->
     <section id="section-mcheyne" class="space-y-4 hidden">
-      <!-- 일차 이동 및 우측 달력/일차 선택 버튼 -->
       <div class="card p-4 flex items-center justify-between">
-        <button id="btn-prev-mday" onclick="changeMcheyneDay(-1)" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center font-bold text-gray-600 disabled:opacity-30">◀</button>
+        <button id="btn-prev-mday" onclick="changeMcheyneDay(-1)" class="w-10 h-10 rounded-full bg-[#F3F8FC] hover:bg-[#EAF5FC] flex items-center justify-center font-bold text-[#004C8C] disabled:opacity-30 transition-colors">◀</button>
         <div class="text-center">
-          <div class="text-xs font-semibold text-blue-600">맥체인 성경읽기표</div>
-          <div class="text-lg font-extrabold text-gray-900" id="mcheyne-day-title">1일차</div>
+          <div class="text-xs font-bold text-[#22B1E6]">맥체인 성경읽기표</div>
+          <div class="font-serif-kr text-xl font-bold text-[#004C8C]" id="mcheyne-day-title">1일차</div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btn-next-mday" onclick="changeMcheyneDay(1)" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center font-bold text-gray-600 disabled:opacity-30">▶</button>
-          <button onclick="openMcheynePickerModal()" title="일차 선택 / 날짜별 출석 보기" class="w-10 h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center text-base font-bold">
+          <button id="btn-next-mday" onclick="changeMcheyneDay(1)" class="w-10 h-10 rounded-full bg-[#F3F8FC] hover:bg-[#EAF5FC] flex items-center justify-center font-bold text-[#004C8C] disabled:opacity-30 transition-colors">▶</button>
+          <button onclick="openMcheynePickerModal()" title="일차 선택 / 날짜별 출석 보기" class="w-10 h-10 rounded-full bg-[#EAF7FD] hover:bg-[#D5EFFB] text-[#004C8C] flex items-center justify-center text-base font-bold transition-colors">
             📅
           </button>
         </div>
       </div>
 
-      <!-- 맥체인 본문 체크 카드 -->
       <div class="card p-5">
-        <div class="flex justify-between items-center mb-3">
-          <span class="text-xs font-semibold text-gray-500">오늘 읽을 본문 (4곳)</span>
-          <button onclick="checkAllMcheyneDay()" class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">전체 완료</button>
+        <div class="flex justify-between items-center mb-3.5">
+          <span class="text-xs font-semibold text-gray-500">오늘의 맥체인 본문 (4곳)</span>
+          <button onclick="checkAllMcheyneDay()" class="text-xs font-bold text-[#004C8C] bg-[#EAF7FD] hover:bg-[#D5EFFB] px-3 py-1.5 rounded-full transition-colors">전체 완료</button>
         </div>
         <div id="mcheyne-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- 맥체인 전체 진행률 -->
       <div class="card p-5">
         <div class="flex justify-between text-xs font-semibold mb-2">
           <span class="text-gray-600">맥체인 누적 진도율</span>
-          <span class="text-blue-600" id="mcheyne-progress-text">0% (0/365일차)</span>
+          <span class="text-[#004C8C] font-bold" id="mcheyne-progress-text">0% (0/365일차)</span>
         </div>
-        <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-          <div id="mcheyne-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="w-full h-3 bg-[#EAF5FC] rounded-full overflow-hidden">
+          <div id="mcheyne-progress-bar" class="h-full bg-gradient-to-r from-[#22B1E6] to-[#004C8C] rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
     </section>
   </div>
 
   <!-- 2-1. 출석 달력 및 일차 선택 모달 -->
-  <div id="calendar-modal" class="fixed inset-0 bg-black/40 z-40 hidden flex items-center justify-center px-4">
-    <div class="card w-full max-w-sm p-5 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold">📅 나의 성경읽기 출석 달력</h3>
-        <button onclick="closeCalendarModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">✕</button>
+  <div id="calendar-modal" class="fixed inset-0 bg-[#004C8C]/30 backdrop-blur-xs z-40 hidden flex items-center justify-center px-4">
+    <div class="card w-full max-w-sm p-6 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3.5">
+        <h3 class="font-serif-kr text-base font-bold text-[#004C8C]">📅 나의 성경읽기 출석 달력</h3>
+        <button onclick="closeCalendarModal()" class="text-gray-400 hover:text-[#004C8C] font-bold text-lg px-2">✕</button>
       </div>
 
-      <!-- 월 이동 -->
-      <div class="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-xl mb-3">
-        <button onclick="changeCalendarMonth(-1)" class="px-2 py-1 font-bold text-gray-600">◀</button>
-        <span id="cal-month-label" class="text-sm font-bold text-gray-800">2026년 12월</span>
-        <button onclick="changeCalendarMonth(1)" class="px-2 py-1 font-bold text-gray-600">▶</button>
+      <div class="flex items-center justify-between bg-[#F3F8FC] px-3.5 py-2.5 rounded-2xl mb-3.5">
+        <button onclick="changeCalendarMonth(-1)" class="px-2 py-1 font-bold text-[#004C8C]">◀</button>
+        <span id="cal-month-label" class="text-sm font-bold text-[#004C8C]">2026년 12월</span>
+        <button onclick="changeCalendarMonth(1)" class="px-2 py-1 font-bold text-[#004C8C]">▶</button>
       </div>
 
-      <!-- 요일 헤더 -->
       <div class="grid grid-cols-7 text-center text-[11px] font-bold text-gray-400 mb-1.5">
-        <div class="text-red-400">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-400">토</div>
+        <div class="text-red-400">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-[#22B1E6]">토</div>
       </div>
-      <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs mb-4"></div>
+      <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs mb-4"></div>
 
-      <!-- 맥체인 일차 바로가기 (1일차~365일차) -->
-      <div id="mcheyne-day-jump-box" class="pt-3 border-t border-gray-100">
+      <div id="mcheyne-day-jump-box" class="pt-3.5 border-t border-gray-100">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-gray-700">🔖 맥체인 일차 바로 이동 (1~365일차)</span>
+          <span class="text-xs font-bold text-[#004C8C]">🕊️ 맥체인 일차 바로 이동 (1~365일차)</span>
         </div>
         <div class="flex gap-2">
-          <input type="number" id="jump-day-input" min="1" max="365" placeholder="예: 1" class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm font-bold" />
-          <button onclick="jumpToMcheyneDay()" class="px-4 py-2 rounded-xl btn-primary text-xs font-bold">이동</button>
+          <input type="number" id="jump-day-input" min="1" max="365" placeholder="예: 1" class="flex-1 px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-[#F9FCFF] text-sm font-bold focus:outline-none focus:border-[#22B1E6]" />
+          <button onclick="jumpToMcheyneDay()" class="px-5 py-2.5 rounded-2xl btn-navy text-xs font-bold">이동</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- 3. 관리자 비밀번호 모달 -->
-  <div id="admin-modal" class="fixed inset-0 bg-black/40 z-40 hidden flex items-center justify-center px-5">
+  <div id="admin-modal" class="fixed inset-0 bg-[#004C8C]/30 backdrop-blur-xs z-40 hidden flex items-center justify-center px-5">
     <div class="card w-full max-w-xs p-6">
-      <h3 class="text-lg font-bold mb-1">관리자 인증</h3>
+      <h3 class="font-serif-kr text-lg font-bold text-[#004C8C] mb-1">관리자 인증</h3>
       <p class="text-xs text-gray-500 mb-4">전체 성경읽기 현황을 보려면 비밀번호를 입력하세요.</p>
-      <input type="password" id="admin-pw-input" placeholder="비밀번호 입력" class="w-full px-4 py-3 rounded-xl border border-gray-200 mb-3 text-center tracking-widest font-bold" />
+      <input type="password" id="admin-pw-input" placeholder="비밀번호 입력" class="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-[#F9FCFF] mb-3.5 text-center tracking-widest font-bold focus:outline-none focus:border-[#22B1E6]" />
       <div class="flex gap-2">
-        <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 font-semibold text-sm text-gray-600">취소</button>
-        <button onclick="verifyAdmin()" class="flex-1 py-2.5 rounded-xl btn-primary font-semibold text-sm">확인</button>
+        <button onclick="closeAdminModal()" class="flex-1 py-3 rounded-2xl bg-gray-100 font-semibold text-sm text-gray-600">취소</button>
+        <button onclick="verifyAdmin()" class="flex-1 py-3 rounded-2xl btn-navy font-semibold text-sm">확인</button>
       </div>
     </div>
   </div>
@@ -218,20 +269,20 @@
   <div id="admin-view" class="max-w-2xl mx-auto px-4 pt-5 hidden">
     <header class="flex items-center justify-between mb-4">
       <div>
-        <h2 class="text-xl font-bold">📊 관리자 전체 현황</h2>
-        <p class="text-xs text-gray-500" id="admin-date-subtitle"></p>
+        <h2 class="font-serif-kr text-xl font-bold text-[#004C8C]">🕊️ 관리자 전체 현황</h2>
+        <p class="text-xs text-gray-500 mt-0.5" id="admin-date-subtitle"></p>
       </div>
-      <button onclick="closeAdminView()" class="px-3.5 py-2 rounded-xl bg-gray-800 text-white text-xs font-bold">돌아가기</button>
+      <button onclick="closeAdminView()" class="px-4 py-2 rounded-full btn-navy text-xs font-bold">돌아가기</button>
     </header>
 
     <!-- 카톡 공지 복사 카드 -->
-    <div class="card p-5 mb-4 bg-gradient-to-br from-yellow-50 to-amber-50/50 border border-yellow-200/70">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-bold text-amber-800">💬 카카오톡방 공유용 현황</span>
-        <input type="date" id="admin-target-date" onchange="renderAdminDashboard()" class="text-xs bg-white border border-amber-200 rounded-lg px-2 py-1 font-semibold text-gray-700" />
+    <div class="card p-5 mb-4 bg-gradient-to-br from-white to-[#EAF7FD]/60 border border-[#22B1E6]/30">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-bold text-[#004C8C]">💬 카카오톡방 독려 문구 (인원수만 표시)</span>
+        <input type="date" id="admin-target-date" onchange="renderAdminDashboard()" class="text-xs bg-white border border-[#22B1E6]/40 rounded-xl px-2.5 py-1.5 font-semibold text-[#004C8C]" />
       </div>
-      <div id="kakao-preview" class="bg-white/90 p-3.5 rounded-xl text-sm text-gray-800 font-medium mb-3 border border-amber-100 whitespace-pre-line"></div>
-      <button onclick="copyKakaoMessage()" class="w-full py-3 rounded-xl bg-[#FEE500] hover:bg-[#FDD835] text-[#191919] font-bold text-sm shadow-sm flex items-center justify-center gap-1.5">
+      <div id="kakao-preview" class="bg-white p-4 rounded-2xl text-sm text-[#162436] font-medium mb-3.5 border border-[#22B1E6]/20 whitespace-pre-line leading-relaxed"></div>
+      <button onclick="copyKakaoMessage()" class="w-full py-3.5 rounded-2xl bg-[#FEE500] hover:bg-[#FDD835] text-[#191919] font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 transition-colors">
         📋 카톡방 안내 문구 복사하기
       </button>
     </div>
@@ -239,17 +290,17 @@
     <!-- 전체 명단 현황 표 -->
     <div class="card p-5">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-base">전체 인원 현황 (25명)</h3>
+        <h3 class="font-bold text-base text-[#004C8C]">전체 인원 현황 (25명)</h3>
         <span class="text-xs text-gray-400">기준일 1장 이상 체크 시 완료</span>
       </div>
       
       <div class="mb-5">
-        <div class="text-xs font-bold text-blue-600 mb-2">형제 (14명)</div>
+        <div class="text-xs font-bold text-[#004C8C] mb-2">형제 (14명)</div>
         <div id="admin-brothers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
       <div>
-        <div class="text-xs font-bold text-pink-600 mb-2">자매 (11명)</div>
+        <div class="text-xs font-bold text-[#22B1E6] mb-2">자매 (11명)</div>
         <div id="admin-sisters-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
     </div>
@@ -326,13 +377,12 @@
       return `${y}-${m}-${d}`;
     }
 
-    // 앱 상태 변수
     let currentUser = localStorage.getItem("bible_user") || "";
     let currentMode = "whole";
-    let currentMcheyneDay = 1; // 기본 1일차
+    let currentMcheyneDay = 1;
     let isFirstLoad = true;
     let calYear = new Date().getFullYear();
-    let calMonth = new Date().getMonth(); // 0 ~ 11
+    let calMonth = new Date().getMonth();
     let selectedLogDate = getServiceDate(0);
 
     let userData = { mcheyneDays: {}, whole: {}, round: 1, lastBook: 0, lastMcheyneDay: 1, dailyLogs: {} };
@@ -400,8 +450,8 @@
       const badge = document.getElementById("user-badge");
       badge.textContent = isBrother ? "형제" : "자매";
       badge.className = isBrother 
-        ? "text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600"
-        : "text-xs font-bold px-2 py-0.5 rounded-md bg-pink-50 text-pink-600";
+        ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#004C8C] text-white"
+        : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#22B1E6] text-white";
 
       const todayStr = getServiceDate(0);
       selectedLogDate = todayStr;
@@ -441,19 +491,18 @@
       const secW = document.getElementById("section-whole");
 
       if (mode === "whole") {
-        tabW.className = "flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-gray-900 shadow-sm transition-all";
-        tabM.className = "flex-1 py-2.5 text-sm font-bold rounded-xl text-gray-500 transition-all";
+        tabW.className = "flex-1 py-2.5 text-sm font-bold rounded-full bg-[#004C8C] text-white shadow-sm transition-all";
+        tabM.className = "flex-1 py-2.5 text-sm font-bold rounded-full text-gray-500 hover:text-[#004C8C] transition-all";
         secW.classList.remove("hidden");
         secM.classList.add("hidden");
       } else {
-        tabM.className = "flex-1 py-2.5 text-sm font-bold rounded-xl bg-white text-gray-900 shadow-sm transition-all";
-        tabW.className = "flex-1 py-2.5 text-sm font-bold rounded-xl text-gray-500 transition-all";
+        tabM.className = "flex-1 py-2.5 text-sm font-bold rounded-full bg-[#004C8C] text-white shadow-sm transition-all";
+        tabW.className = "flex-1 py-2.5 text-sm font-bold rounded-full text-gray-500 hover:text-[#004C8C] transition-all";
         secM.classList.remove("hidden");
         secW.classList.add("hidden");
       }
     };
 
-    // 일일 읽기 로그 업데이트 (하루 1개 이상 체크 시 출석 인정)
     async function recordDailyActivity(dateStr, delta) {
       const currentCount = userData.dailyLogs[dateStr] || 0;
       const nextCount = Math.max(0, currentCount + delta);
@@ -463,9 +512,9 @@
         const updatedLogs = { ...userData.dailyLogs, [dateStr]: nextCount };
         const streak = calculateStreak(updatedLogs);
         if (streak >= 2) {
-          showToast(`🔥 <b>${streak}일 연속</b> 성경읽기를 달성했습니다!`);
+          showToast(`🕊️ <b>${streak}일 연속</b> 성경읽기를 달성했습니다!`);
         } else {
-          showToast(`✅ 오늘의 성경읽기 출석이 체크되었습니다!`);
+          showToast(`🕊️ 오늘의 말씀 읽기 출석이 완료되었습니다!`);
         }
       }
     }
@@ -494,7 +543,7 @@
       const streak = calculateStreak(userData.dailyLogs);
       const badge = document.getElementById("streak-badge");
       if (streak >= 2) {
-        badge.textContent = `🔥 ${streak}일 연속`;
+        badge.textContent = `🕊️ ${streak}일 연속`;
         badge.classList.remove("hidden");
       } else {
         badge.classList.add("hidden");
@@ -539,8 +588,10 @@
         if (isChecked) bookCheckedCount++;
 
         const btn = document.createElement("button");
-        btn.className = `py-2.5 rounded-xl text-xs font-bold border transition-all ${
-          isChecked ? "bg-blue-600 border-blue-600 text-white shadow-sm" : "bg-gray-50 border-gray-200 text-gray-700"
+        btn.className = `py-2.5 rounded-2xl text-xs font-bold border transition-all ${
+          isChecked 
+            ? "bg-[#004C8C] border-[#004C8C] text-white shadow-sm" 
+            : "bg-[#F8FBFE] border-gray-200/80 text-gray-700 hover:border-[#22B1E6]"
         }`;
         btn.textContent = `${c}장`;
         btn.onclick = () => toggleWholeChapter(bookIdx, key, !isChecked);
@@ -579,7 +630,7 @@
       if (newState) {
         const nextTotal = Object.keys(userData.whole).filter(k => userData.whole[k]).length + 1;
         if (nextTotal === 1189) {
-          showToast(`🎊 대단합니다! 성경 66권 ${userData.round}독을 완독하셨습니다!`);
+          showToast(`🕊️ 성경 66권 ${userData.round}독 완독을 축하합니다!`);
         }
       }
     }
@@ -623,7 +674,7 @@
         lastBook: 0
       });
       document.getElementById("book-select").value = 0;
-      showToast(`📖 ${nextRound}독이 시작되었습니다! 화이팅!`);
+      showToast(`🕊️ ${nextRound}독이 시작되었습니다!`);
     };
 
     // 맥체인 일차(1일차~365일차) 기반 렌더링
@@ -647,21 +698,24 @@
       readings.forEach((passage, idx) => {
         const isChecked = !!dayChecks[idx];
         const row = document.createElement("div");
-        row.className = `flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-blue-50/50 border-blue-200' : 'bg-gray-50/70 border-gray-100'}`;
+        row.className = `flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all ${
+          isChecked 
+            ? 'bg-[#EAF7FD]/70 border-[#22B1E6]/40' 
+            : 'bg-[#F8FBFE] border-gray-200/70 hover:border-[#22B1E6]/50'
+        }`;
         row.onclick = () => toggleMcheyneItem(currentMcheyneDay, idx, !isChecked);
         row.innerHTML = `
           <div class="flex items-center gap-3">
-            <span class="text-xs font-bold text-gray-400 w-4">${idx + 1}</span>
-            <span class="font-bold text-sm ${isChecked ? 'text-blue-700 line-through' : 'text-gray-800'}">${passage}</span>
+            <span class="text-xs font-bold text-[#22B1E6] w-4">${idx + 1}</span>
+            <span class="font-bold text-sm ${isChecked ? 'text-[#004C8C] line-through opacity-75' : 'text-[#162436]'}">${passage}</span>
           </div>
-          <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold check-box ${isChecked ? 'checked' : 'border-gray-300 bg-white'}">
+          <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold check-box ${isChecked ? 'checked' : 'border-gray-300 bg-white'}">
             ${isChecked ? '✓' : ''}
           </div>
         `;
         listEl.appendChild(row);
       });
 
-      // 누적 완료 일차 계산 (1개 이상 체크된 일차 기준)
       let completedDays = 0;
       Object.values(userData.mcheyneDays).forEach(obj => {
         if (obj && (obj[0] || obj[1] || obj[2] || obj[3])) completedDays++;
@@ -744,10 +798,10 @@
 
         const cell = document.createElement("button");
         cell.disabled = isFuture;
-        cell.className = `py-2 rounded-lg font-bold transition-all relative ${
+        cell.className = `py-2 rounded-full font-bold transition-all relative ${
           isFuture ? "text-gray-300 cursor-not-allowed" :
-          isSelected ? "ring-2 ring-blue-600 bg-blue-50 text-blue-700" :
-          hasRead ? "bg-emerald-500 text-white" : "hover:bg-gray-100 text-gray-700"
+          isSelected ? "ring-2 ring-[#004C8C] bg-[#EAF7FD] text-[#004C8C]" :
+          hasRead ? "bg-[#22B1E6] text-white shadow-xs" : "hover:bg-gray-100 text-gray-700"
         }`;
         cell.textContent = d;
         cell.onclick = () => {
@@ -821,7 +875,6 @@
       document.getElementById("admin-date-subtitle").textContent = `조회 기준일: ${targetDate} (새벽 4시 기준)`;
 
       let checkedCount = 0;
-      const checkedNames = [];
 
       const renderGroup = (names, containerId) => {
         const container = document.getElementById(containerId);
@@ -834,7 +887,6 @@
 
           if (isDoneToday) {
             checkedCount++;
-            checkedNames.push(name);
           }
 
           const wholeCount = u.whole ? Object.keys(u.whole).filter(k => u.whole[k]).length : 0;
@@ -843,19 +895,19 @@
           const lastBookName = u.lastBook !== undefined && BIBLE_BOOKS[u.lastBook] ? BIBLE_BOOKS[u.lastBook][0] : "창세기";
 
           const card = document.createElement("div");
-          card.className = `p-3 rounded-xl border flex items-center justify-between ${
-            isDoneToday ? "bg-blue-50/60 border-blue-200" : "bg-gray-50 border-gray-100"
+          card.className = `p-3.5 rounded-2xl border flex items-center justify-between ${
+            isDoneToday ? "bg-[#EAF7FD]/70 border-[#22B1E6]/40" : "bg-[#F8FBFE] border-gray-200/70"
           }`;
           card.innerHTML = `
             <div>
-              <div class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+              <div class="font-bold text-sm text-[#162436] flex items-center gap-1.5">
                 ${name}
                 <span class="text-[11px] font-medium text-gray-400">(${round}독 ${wholePct}%)</span>
               </div>
               <div class="text-xs text-gray-500 mt-0.5">진도: ${lastBookName} · 기준일 ${todayReadCount}장</div>
             </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${
-              isDoneToday ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-500"
+            <span class="text-xs font-bold px-3 py-1 rounded-full ${
+              isDoneToday ? "bg-[#004C8C] text-white" : "bg-gray-200/80 text-gray-500"
             }">
               ${isDoneToday ? "완료" : "미체크"}
             </span>
@@ -867,8 +919,9 @@
       renderGroup(BROTHERS, "admin-brothers-list");
       renderGroup(SISTERS, "admin-sisters-list");
 
+      // 카톡방 공유 문구 업데이트 (이름 제외, 인원수만 표시)
       const [, m, d] = targetDate.split("-");
-      const msg = `📖 ${Number(m)}월 ${Number(d)}일 성경읽기 현황\n${checkedCount}명 체크하셨습니다! 모두 성경읽기 화이팅!\n${checkedNames.length > 0 ? `(완료: ${checkedNames.join(", ")})` : ""}`.trim();
+      const msg = `🕊️ ${Number(m)}월 ${Number(d)}일 성경읽기 현황\n${checkedCount}명 체크하셨습니다! 모두 성경읽기 화이팅!`;
       document.getElementById("kakao-preview").textContent = msg;
     };
 
